@@ -158,6 +158,10 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
 .chk{display:flex;align-items:center;gap:var(--s2);font-weight:400!important}
 .chk input{width:auto;min-height:0}
 [hidden]{display:none!important}
+.linkish{background:transparent;border:0;padding:0;min-height:var(--hit);color:var(--text-2);font-size:var(--fs-s);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.linkish:hover{color:var(--text)}
+#fn::-webkit-calendar-picker-indicator{display:none!important;opacity:0}
+.dlg input::placeholder{color:var(--text-3)}
 @media (max-width:720px){
  header .shell{padding:0 var(--s3);min-height:52px;gap:var(--s2)}
  header .shell>img{height:20px;margin-right:var(--s1)}
@@ -187,7 +191,7 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
 .dlg .chk input[type=checkbox]{width:20px;height:20px;min-height:0;margin:0;padding:0;accent-color:var(--accent);flex:none}
 .dlg .tline{align-items:flex-end}
 .dlg input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left;height:var(--hit);line-height:calc(var(--hit) - 2px)}
-.dlg input[type=time]:disabled{background:var(--surface-2);color:var(--text-3);border-color:var(--line-soft);cursor:not-allowed}
+.dlg select:disabled{background:var(--surface-2);color:var(--text-3);border-color:var(--line-soft);cursor:not-allowed}
 /* bookings: one card grammar */
 .bk{border-radius:var(--r-ev)}
 .bk b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -253,6 +257,7 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
 @media (max-width:720px){
  .dlg{background:var(--shade-light)}
  .dlg .box{max-height:62vh}
+ .dlg .box.tall{max-height:88vh}
  .dlg input,.dlg select,.dlg textarea{font-size:16px}
  html,body{overflow-x:clip}
  .dlg{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}
@@ -288,7 +293,7 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
 .mon .dn{width:24px;height:24px;border-radius:var(--r-pill);display:inline-flex;align-items:center;justify-content:center;font-size:var(--fs-xs);font-weight:600;font-variant-numeric:tabular-nums}
 .mon .c.out .dn{color:var(--text-3)}
 .mon .c.sun .dn{color:var(--sun)}
-.mon .c.sel .dn{background:var(--accent-soft)}
+.mon .c.sel .dn{box-shadow:inset 0 0 0 2px var(--ink)}
 .mon .c.today .dn{background:var(--accent);color:var(--on-accent)}
 .mon .ev2{position:relative;z-index:1;cursor:pointer;margin:0 3px;padding:0 var(--s1);border-radius:4px;font-size:12px;line-height:var(--lane);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .mon .ev2.bar{color:var(--on-accent);font-weight:600}
@@ -393,27 +398,28 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
   <label for="fr">방</label><div class="selwrap"><select id="fr" onchange="syncDur()"><option>장전</option><option>양산</option></select></div>
   <div class="two"><div><label for="fs">시작</label><div class="selwrap"><select id="fs" onchange="syncDur()"></select></div></div><div><label for="fh">몇 시간</label><div class="selwrap"><select id="fh" onchange="syncDur()"></select></div></div></div>
  </details>
- <label for="fn">팀·용도 <span>예: 26 A팀 합주, 드럼 레슨</span></label><input id="fn" autocomplete="off" list="names">
+ <label for="fn">팀·용도</label><input id="fn" autocomplete="off" list="names" placeholder="예: 26 A팀 합주, 드럼 레슨">
  <datalist id="names"></datalist>
  <label for="fw">예약자 이름</label><input id="fw" autocomplete="name">
- <div id="fewrap" hidden><label for="fe">고치는/지우는 사람</label><input id="fe" autocomplete="name"></div>
+ <button type="button" id="bcopy" class="linkish" onclick="copyAsNew()">이 예약을 다른 날로 복사</button>
+ <div id="fewrap" hidden><label for="fe">내 이름 <span>고치거나 지운 사람으로 기록에 남아요</span></label><input id="fe" autocomplete="name"></div>
  <div class="err" id="ferr" role="alert"></div>
  <div class="acts">
   <button class="p" id="bsave" onclick="save()">저장</button><button onclick="closeDlg('dlg')">닫기</button>
   <span class="sp"></span>
-  <button id="bcopy" onclick="copyAsNew()">다른 날로 복사</button><button id="bdel" class="del" onclick="del()">지우기</button>
+  <button id="bdel" class="del" onclick="del()">지우기</button>
  </div>
 </div></div>
 
 <div class="dlg" id="edlg" role="dialog" aria-modal="true" aria-labelledby="et"><div class="box">
  <div class="dhead"><h2 id="et">새 일정</h2><button class="x" onclick="closeDlg('edlg')" aria-label="닫기"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
  <label for="ek">종류</label><div class="selwrap"><select id="ek"></select></div>
- <label for="etitle">제목 <span>예: 정기공연, 겨울 MT, 신입 면접</span></label><input id="etitle" autocomplete="off">
+ <label for="etitle">제목</label><input id="etitle" autocomplete="off" placeholder="예: 정기공연, 겨울 MT, 신입 면접">
  <div class="two"><div><label for="ed">시작 날짜</label><input type="date" id="ed"></div><div><label for="ed2">끝 날짜 <span>하루면 비움</span></label><input type="date" id="ed2"></div></div>
- <div class="two tline"><div><label for="etime">시각</label><input type="time" id="etime" step="600"></div><div><label class="chk"><input type="checkbox" id="eall" onchange="etime.disabled=this.checked">하루 종일</label></div></div>
+ <div class="two tline"><div><label for="etime">시각</label><div class="selwrap"><select id="etime"></select></div></div><div><label class="chk"><input type="checkbox" id="eall" onchange="etime.disabled=this.checked">하루 종일</label></div></div>
  <label for="eplace">장소</label><input id="eplace" autocomplete="off">
- <label for="ememo">메모 <span>준비물·연락 등</span></label><textarea id="ememo"></textarea>
- <label for="ewho">올리는/고치는 사람</label><input id="ewho" autocomplete="name">
+ <label for="ememo">메모</label><textarea id="ememo" placeholder="준비물·연락 등"></textarea>
+ <label for="ewho">내 이름 <span>기록에 남아요</span></label><input id="ewho" autocomplete="name">
  <div class="err" id="eerr" role="alert"></div>
  <div class="acts">
   <button class="p" id="esave" onclick="saveEv()">저장</button><button onclick="closeDlg('edlg')">닫기</button>
@@ -492,7 +498,7 @@ function sizeGrid(){if(narrow()){$('grid').style.maxHeight='';return}var g=$('gr
 // 폰 키보드: 실제로 보이는 높이(visualViewport)에 예약 판을 맞추고, 누른 칸을 가운데로
 (function(){var vv=window.visualViewport;if(!vv)return;function f(){var r=document.documentElement.style;r.setProperty('--vvh',vv.height+'px');r.setProperty('--vvt',vv.offsetTop+'px');document.body.classList.toggle('kb',vv.height<window.innerHeight*0.75)}vv.addEventListener('resize',f);vv.addEventListener('scroll',f);f()})();
 window.addEventListener('resize',function(){clearTimeout(window._rt);window._rt=setTimeout(function(){view==='wk'?drawW():drawM()},150)});
-(function(){for(var t=0;t<24*60;t+=30)$('fs').innerHTML+='<option value="'+t+'">'+hm(t)+'</option>';for(var i=1;i<=24;i++)$('fh').innerHTML+='<option value="'+i*30+'">'+(i/2)+'시간</option>';
+(function(){for(var t=0;t<24*60;t+=30)$('etime').add(new Option(hm(t),hm(t)));for(var t=0;t<24*60;t+=30)$('fs').innerHTML+='<option value="'+t+'">'+hm(t)+'</option>';for(var i=1;i<=24;i++)$('fh').innerHTML+='<option value="'+i*30+'">'+(i/2)+'시간</option>';
  $('ek').innerHTML=KINDS.map(function(k){return '<option>'+k+'</option>'}).join('');
  $('evlegend').innerHTML=KINDS.map(function(k){return '<span><i style="background:'+kc(k)+'"></i>'+k+'</span>'}).join('')})();
 function need(){if(!full){toast('예약·일정을 넣으려면 위쪽에 부원 비밀번호를 넣어 주세요');showPw();return false}return true}
@@ -508,7 +514,7 @@ function copyAsNew(){editId=null;$('fmore').open=true;$('dt').textContent='새 �
 function setInert(on){['hdr','v-wk','v-mo'].forEach(function(i){$(i).inert=on});document.querySelector('nav.tabs').inert=on;document.body.classList.toggle('modal',on)}
 function clearInv(){document.querySelectorAll('[aria-invalid]').forEach(function(x){x.removeAttribute('aria-invalid')});['bdel','edel'].forEach(function(i){var b=$(i);b.classList.remove('arm');b.textContent='지우기'})}
 function bad(eid,inp,msg){var E=$(eid);clearInv();E.textContent=msg;if(inp){$(inp).setAttribute('aria-invalid','true');$(inp).setAttribute('aria-describedby',eid);$(inp).focus()}E.scrollIntoView({block:'nearest'})}
-function show(id,edit){lastFocus=document.activeElement;clearInv();setInert(true);if(id==='dlg'){$('bcopy').hidden=$('bdel').hidden=$('fewrap').hidden=!edit;$('fe').value=me()}else{$('edel').hidden=!edit}$(id).style.display='flex';if(id==='dlg'){syncDur();if(narrow()){var gb=document.querySelector('.ghost');if(gb){var r=gb.getBoundingClientRect(),lim=window.innerHeight*0.32;if(r.top>lim)window.scrollBy(0,r.top-lim)}}}}
+function show(id,edit){lastFocus=document.activeElement;clearInv();setInert(true);if(id==='dlg'){$('bcopy').hidden=$('bdel').hidden=$('fewrap').hidden=!edit;$('fe').value=me()}else{$('edel').hidden=!edit}$(id).querySelector('.box').classList.toggle('tall',!!edit);$(id).style.display='flex';if(id==='dlg'){syncDur();if(narrow()){var gb=document.querySelector('.ghost');if(gb){var r=gb.getBoundingClientRect(),lim=window.innerHeight*0.32;if(r.top>lim)window.scrollBy(0,r.top-lim)}}}}
 function closeDlg(id){$(id).style.display='none';document.querySelectorAll('.ghost').forEach(function(g){g.remove()});setInert(false);clearInv();if(lastFocus&&lastFocus.focus)lastFocus.focus()}
 document.addEventListener('keydown',function(e){if(e.key==='Escape')['dlg','edlg'].forEach(function(i){if($(i).style.display==='flex')closeDlg(i)})});
 ['dlg','edlg'].forEach(function(i){$(i).addEventListener('click',function(e){if(e.target===$(i))closeDlg(i)})});
@@ -562,7 +568,7 @@ function drawUp(){$('upc').innerHTML='<h3>다가오는 일정 (90일)</h3>'+(upE
 function goWeek(ds){var d=pd(ds);base=monday(d);dayIdx=(d.getDay()+6)%7;window._scrolled=0;setView('wk')}
 function allEv(){return mEvs.concat(evs,upEvs)}
 function openEvView(id){var e=allEv().filter(function(x){return x.id===id})[0];if(!e)return;if(full)return openEvEdit(id);toast(e.title+' · '+md(e.d)+' '+(e.time||'종일')+(e.place?' · '+e.place:''))}
-function efill(e){$('ek').value=e.kind||'기타';$('etitle').value=e.title||'';$('ed').value=e.d||'';$('ed2').value=e.d2&&e.d2!==e.d?e.d2:'';$('eall').checked=!e.time;$('etime').disabled=!e.time;$('etime').value=e.time||'19:00';$('eplace').value=e.place||'';$('ememo').value=e.memo||'';$('ewho').value=me();$('eerr').textContent=''}
+function efill(e){$('ek').value=e.kind||'기타';$('etitle').value=e.title||'';$('ed').value=e.d||'';$('ed2').value=e.d2&&e.d2!==e.d?e.d2:'';$('eall').checked=!e.time;$('etime').disabled=!e.time;(function(v){var o=$('etime');if(![].some.call(o.options,function(x){return x.value===v})){o.add(new Option(v,v))}o.value=v})(e.time||'19:00');$('eplace').value=e.place||'';$('ememo').value=e.memo||'';$('ewho').value=me();$('eerr').textContent=''}
 function openEv(ds){if(!need())return;evId=null;$('et').textContent='새 일정';efill({d:ds||sel,kind:'기타'});show('edlg',false);$('etitle').focus()}
 function openEvEdit(id){if(!need())return;var e=allEv().filter(function(x){return x.id===id})[0];evId=id;$('et').textContent='일정 고치기';efill(e);show('edlg',true);if(!narrow())$('etitle').focus()}
 function saveEv(){if(busy)return;var e={kind:$('ek').value,title:$('etitle').value.trim(),d:$('ed').value,d2:$('ed2').value||$('ed').value,time:$('eall').checked?'':$('etime').value,place:$('eplace').value.trim(),memo:$('ememo').value.trim(),who:$('ewho').value.trim()};
