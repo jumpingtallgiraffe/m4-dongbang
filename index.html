@@ -400,7 +400,7 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
  </details>
  <label for="fn">팀·용도</label><input id="fn" autocomplete="off" list="names" placeholder="예: 26 A팀 합주, 드럼 레슨">
  <datalist id="names"></datalist>
- <label for="fw">예약자 이름</label><input id="fw" autocomplete="name">
+ <label for="fw">최종 수정자 이름 <span>마지막으로 고친 사람으로 남아요</span></label><input id="fw" autocomplete="name">
  <button type="button" id="bcopy" class="linkish" onclick="copyAsNew()">이 예약을 다른 날로 복사</button>
  <div id="fewrap" hidden><label for="fe">내 이름 <span>고치거나 지운 사람으로 기록에 남아요</span></label><input id="fe" autocomplete="name"></div>
  <div class="err" id="ferr" role="alert"></div>
@@ -419,7 +419,7 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
  <div class="two tline"><div><label for="etime">시각</label><div class="selwrap"><select id="etime"></select></div></div><div><label class="chk"><input type="checkbox" id="eall" onchange="etime.disabled=this.checked">하루 종일</label></div></div>
  <label for="eplace">장소</label><input id="eplace" autocomplete="off">
  <label for="ememo">메모</label><textarea id="ememo" placeholder="준비물·연락 등"></textarea>
- <label for="ewho">내 이름 <span>기록에 남아요</span></label><input id="ewho" autocomplete="name">
+ <label for="ewho">최종 수정자 이름 <span>마지막으로 고친 사람으로 남아요</span></label><input id="ewho" autocomplete="name">
  <div class="err" id="eerr" role="alert"></div>
  <div class="acts">
   <button class="p" id="esave" onclick="saveEv()">저장</button><button onclick="closeDlg('edlg')">닫기</button>
@@ -507,7 +507,7 @@ function need(){if(!full){toast('예약·일정을 넣으려면 위쪽에 부원
 function syncDur(){var s0=+$('fs').value,m=+$('fh').value,e=s0+m,d=$('fd').value;document.querySelectorAll('.durs button').forEach(function(x){x.setAttribute('aria-pressed',+x.dataset.m===m)});$('fsum').textContent=(d?md(d)+' ':'날짜 미정 ')+$('fr').value+' · '+hm(s0)+' ~ '+(e>24*60?'자정 넘김':hm(e));ghost()}
 function ghost(){document.querySelectorAll('.ghost').forEach(function(g){g.remove()});if($('dlg').style.display!=='flex'||editId)return;var b=document.querySelector('.slotbtn[data-k="'+$('fd').value+'|'+$('fs').value+'"]');if(!b||$('fr').value!==room)return;var row=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--row'))||26,g=document.createElement('div');g.className='ghost';g.style.height=(+$('fh').value/30*(row+1)-3)+'px';b.parentNode.appendChild(g)}
 document.addEventListener('click',function(e){var b=e.target.closest('.durs button');if(b){$('fh').value=b.dataset.m;syncDur()}});
-function fill(b){$('fd').value=b.d;$('fr').value=b.room;$('fs').value=b.s;$('fh').value=b.e-b.s;setTimeout(syncDur,0);$('fn').value=b.name||'';$('fw').value=String(b.who||'').replace(/^카톡 옮김\((.*)\)$/,'$1')||me();$('ferr').textContent='';
+function fill(b){$('fd').value=b.d;$('fr').value=b.room;$('fs').value=b.s;$('fh').value=b.e-b.s;setTimeout(syncDur,0);$('fn').value=b.name||'';$('fw').value=me();$('ferr').textContent='';
  var seen={};$('names').innerHTML=items.map(function(x){return x.name}).filter(function(n){if(seen[n])return false;return seen[n]=1}).map(function(n){return '<option value="'+esc(n)+'">'}).join('')}
 var lastFocus=null;
 /* '+ 예약' 버튼: 보고 있는 날(오늘이면 지금 이후)부터 2시간 비는 첫 시각을 골라 빈 칸 누른 것과 같게 연다 */
@@ -522,22 +522,22 @@ function copyAsNew(){editId=null;$('fmore').open=true;$('dt').textContent='새 �
 function setInert(on){['hdr','v-wk','v-mo'].forEach(function(i){$(i).inert=on});document.querySelector('nav.tabs').inert=on;document.body.classList.toggle('modal',on)}
 function clearInv(){document.querySelectorAll('[aria-invalid]').forEach(function(x){x.removeAttribute('aria-invalid')});['bdel','edel'].forEach(function(i){var b=$(i);b.classList.remove('arm');b.textContent='지우기'})}
 function bad(eid,inp,msg){var E=$(eid);clearInv();E.textContent=msg;if(inp){$(inp).setAttribute('aria-invalid','true');$(inp).setAttribute('aria-describedby',eid);$(inp).focus()}E.scrollIntoView({block:'nearest'})}
-function show(id,edit){lastFocus=document.activeElement;clearInv();setInert(true);if(id==='dlg'){$('bcopy').hidden=$('bdel').hidden=$('fewrap').hidden=!edit;$('fe').value=me()}else{$('edel').hidden=!edit}$(id).querySelector('.box').classList.toggle('tall',!!edit);$(id).style.display='flex';if(id==='dlg'){syncDur();if(narrow()){var gb=document.querySelector('.ghost');if(gb){var r=gb.getBoundingClientRect(),lim=window.innerHeight*0.32;if(r.top>lim)window.scrollBy(0,r.top-lim)}}}}
+function show(id,edit){lastFocus=document.activeElement;clearInv();setInert(true);if(id==='dlg'){$('bcopy').hidden=$('bdel').hidden=!edit;$('fewrap').hidden=true}else{$('edel').hidden=!edit}$(id).querySelector('.box').classList.toggle('tall',!!edit);$(id).style.display='flex';if(id==='dlg'){syncDur();if(narrow()){var gb=document.querySelector('.ghost');if(gb){var r=gb.getBoundingClientRect(),lim=window.innerHeight*0.32;if(r.top>lim)window.scrollBy(0,r.top-lim)}}}}
 function closeDlg(id){$(id).style.display='none';document.querySelectorAll('.ghost').forEach(function(g){g.remove()});setInert(false);clearInv();if(lastFocus&&lastFocus.focus)lastFocus.focus()}
 document.addEventListener('keydown',function(e){if(e.key==='Escape')['dlg','edlg'].forEach(function(i){if($(i).style.display==='flex')closeDlg(i)})});
 ['dlg','edlg'].forEach(function(i){$(i).addEventListener('click',function(e){if(e.target===$(i))closeDlg(i)})});
-function form(){return{d:$('fd').value,room:$('fr').value,s:+$('fs').value,e:+$('fs').value+ +$('fh').value,name:$('fn').value.trim(),who:$('fw').value.trim(),editor:$('fe').value.trim()}}
+function form(){return{d:$('fd').value,room:$('fr').value,s:+$('fs').value,e:+$('fs').value+ +$('fh').value,name:$('fn').value.trim(),who:$('fw').value.trim(),editor:$('fw').value.trim()}}
 function done(id,msg){return function(r){if(!r.ok){bad(id==='dlg'?'ferr':'eerr',null,r.msg);return}closeDlg(id);toast(msg);reload()}}
 function save(){if(busy)return;var b=form();
  if(!b.d)return bad('ferr','fd','날짜를 골라 주세요');
  if(b.e>24*60)return bad('ferr','fh','자정을 넘길 수 없어요. 시간을 줄여 주세요');
  if(!b.name)return bad('ferr','fn','팀·용도를 적어 주세요');
- if(!b.who)return bad('ferr','fw','예약자 이름을 적어 주세요');
- if(editId&&!b.editor)return bad('ferr','fe','고치는 사람 이름을 적어 주세요');
- localStorage.setItem('mepo_me',editId?b.editor:b.who);
+ if(!b.who)return bad('ferr','fw','최종 수정자 이름을 적어 주세요');
+ 
+ localStorage.setItem('mepo_me',b.who);
  editId?api('update',[editId,b,pw()],done('dlg','고쳤어요')):api('add',[b,pw()],done('dlg','예약했어요. 카톡에도 올려 주세요'))}
 function arm(id){var b=$(id);if(b.classList.contains('arm'))return true;b.classList.add('arm');b.textContent='정말 지우기';return false}
-function del(){if(busy)return;var e=$('fe').value.trim();if(!e)return bad('ferr','fe','지우는 사람 이름을 적어 주세요');
+function del(){if(busy)return;var e=$('fw').value.trim();if(!e)return bad('ferr','fw','지우는 사람 이름을 적어 주세요');localStorage.setItem('mepo_me',e);
  if(arm('bdel'))api('remove',[editId,e,pw()],done('dlg','지웠어요 (기록에 남음)'))}
 function hist(){api('history',[pw()],function(r){$('out').hidden=false;$('out').textContent=r.ok?(r.items.length?r.items.map(function(x){return x[0]+'  '+x[1]+'  '+x[2]+(x[3]?'\n   전: '+x[3]:'')+(x[4]?'\n   후: '+x[4]:'')}).join('\n'):'아직 고친 기록이 없어요'):'고친 기록은 부원 비밀번호를 넣어야 볼 수 있어요'})}
 
