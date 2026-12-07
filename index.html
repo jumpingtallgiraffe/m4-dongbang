@@ -38,16 +38,17 @@ button,input,select,textarea{font:inherit;color:inherit}
 .ico{width:16px;height:16px;display:block;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .shell{max-width:var(--max);margin:0 auto}
 header{background:var(--ink);color:var(--on-ink)}
-header .shell{padding:var(--s3) var(--s4);display:flex;gap:var(--s3);align-items:center;flex-wrap:wrap}
+header .shell{padding:0 var(--s4);display:flex;gap:var(--s3);align-items:stretch;flex-wrap:wrap;min-height:64px}
+header .shell>img{align-self:center;margin-right:var(--s4)}
+header .guide{align-self:center}
 header img{height:24px;width:auto;display:block}
 header .sp{flex:1}
 header .guide{color:var(--on-ink-2);font-size:var(--fs-s);text-decoration:none;min-height:var(--hit);display:inline-flex;align-items:center;padding:0 var(--s2)}
 header .guide:hover{color:var(--on-ink);text-decoration:underline}
 header input{width:144px;background:var(--ink-2);border-color:var(--ink-3);color:var(--on-ink)}
 header input::placeholder{color:var(--on-ink-2)}
-nav.tabs{background:var(--ink)}
-nav.tabs .shell{display:flex;gap:var(--s1);padding:0 var(--s4)}
-nav.tabs button{background:transparent;color:var(--on-ink-2);border:0;border-bottom:3px solid transparent;border-radius:0;min-height:var(--hit);padding:var(--s2) var(--s4);font-weight:600}
+nav.tabs{display:flex;gap:var(--s1);align-items:stretch}
+nav.tabs button{background:transparent;color:var(--on-ink-2);border:0;border-bottom:3px solid transparent;border-top:3px solid transparent;border-radius:0;min-height:var(--hit);padding:var(--s2) var(--s4);font-weight:600}
 nav.tabs button[aria-selected=true]{color:var(--on-ink);border-bottom-color:var(--accent)}
 nav.tabs button:hover{background:var(--ink-2)}
 nav.tabs button:active{background:var(--ink-3)}
@@ -163,8 +164,9 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
 .chk input{width:auto;min-height:0}
 [hidden]{display:none!important}
 @media (max-width:720px){
- header .shell{padding:var(--s2) var(--s3)}header input{flex:1 1 calc(100% - 96px);min-width:0;order:3}#pwbox button{order:4}
- nav.tabs .shell{padding:0 var(--s2)}
+ header .shell{padding:var(--s2) var(--s3) 0;min-height:0;align-items:center}
+ header .shell>img{margin-right:0}
+ header nav.tabs{order:5;flex:1 0 100%;margin:0 calc(-1 * var(--s1))}header input{flex:1 1 calc(100% - 96px);min-width:0;order:3}#pwbox button{order:4}
  .bar,.wrap,.legend,#side{padding-left:var(--s3);padding-right:var(--s3)}
  #grid{margin-left:var(--s3);margin-right:var(--s3)}
  .days{display:flex;padding:var(--s2) var(--s3);background:var(--ground)}
@@ -298,15 +300,15 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
 <div id="toast" role="status" aria-live="polite"></div>
 <header id="hdr"><div class="shell">
  <img src="logo.png" alt="Medical IV">
- <a class="guide" href="guide.html" hidden id="guidelink">사용법</a>
+ <nav class="tabs" aria-label="화면">
+  <button id="tab-wk" aria-selected="true" aria-current="page" onclick="setView('wk')">동방 예약</button>
+  <button id="tab-mo" aria-selected="false" onclick="setView('mo')">동아리 일정</button>
+ </nav>
  <span class="sp"></span>
+ <a class="guide" href="guide.html" hidden id="guidelink">사용법</a>
  <button id="mode" hidden onclick="showPw()"></button>
  <span id="pwbox" hidden style="display:none"><input id="pw" type="password" placeholder="부원 비밀번호" aria-label="부원 비밀번호" autocomplete="current-password" onkeydown="if(event.key==='Enter')savePw()"><button onclick="savePw()">확인</button></span>
 </div></header>
-<nav class="tabs" aria-label="화면"><div class="shell">
- <button id="tab-wk" aria-selected="true" aria-current="page" onclick="setView('wk')">동방 예약</button>
- <button id="tab-mo" aria-selected="false" onclick="setView('mo')">동아리 일정</button>
-</div></nav>
 
 <main id="v-wk">
  <div class="bar">
