@@ -495,6 +495,8 @@ function firstAm(){var all=days(),m=HV*60;all.forEach(function(x){var ds=ymd(x);
 function sizeGrid(){if(narrow()){$('grid').style.maxHeight='';return}var g=$('grid'),top=g.getBoundingClientRect().top+window.scrollY,avail=window.innerHeight-(top-window.scrollY>0?top-window.scrollY:$('hdr').offsetHeight)-16;g.style.maxHeight=Math.max(360,avail)+'px'}
 (function(){var lastY=window.scrollY;window.addEventListener('scroll',function(){if(!narrow()||view!=='wk')return;var y=window.scrollY,d=$('days'),gt=$('grid').getBoundingClientRect().top+y;
  if(y>lastY+4&&y>gt-60)d.classList.add('hide');else if(y<lastY-4||y<gt-60)d.classList.remove('hide');lastY=y},{passive:true})})();
+// 폰에서 이름 칸을 누르면(=키보드가 올라옴) 날짜·방·시각 칸은 접는다. 고른 값은 맨 위 요약 줄에 고정돼 보인다.
+document.addEventListener('focusin',function(e){if(narrow()&&/^(fn|fw|fe)$/.test(e.target.id))$('fmore').open=false});
 // 폰 키보드: 실제로 보이는 높이(visualViewport)에 예약 판을 맞추고, 누른 칸을 가운데로
 (function(){var vv=window.visualViewport;if(!vv)return;function f(){var r=document.documentElement.style;r.setProperty('--vvh',vv.height+'px');r.setProperty('--vvt',vv.offsetTop+'px');document.body.classList.toggle('kb',vv.height<window.innerHeight*0.75)}vv.addEventListener('resize',f);vv.addEventListener('scroll',f);f()})();
 window.addEventListener('resize',function(){clearTimeout(window._rt);window._rt=setTimeout(function(){view==='wk'?drawW():drawM()},150)});
