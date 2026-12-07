@@ -164,9 +164,10 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
 .chk input{width:auto;min-height:0}
 [hidden]{display:none!important}
 @media (max-width:720px){
- header .shell{padding:var(--s2) var(--s3) 0;min-height:0;align-items:center}
- header .shell>img{margin-right:0}
- header nav.tabs{order:5;flex:1 0 100%;margin:0 calc(-1 * var(--s1))}header input{flex:1 1 calc(100% - 96px);min-width:0;order:3}#pwbox button{order:4}
+ header .shell{padding:0 var(--s3);min-height:52px;gap:var(--s2)}
+ header .shell>img{height:20px;margin-right:var(--s1)}
+ nav.tabs{gap:0}
+ nav.tabs button{padding:var(--s1) var(--s2);font-size:var(--fs-s)}header input{flex:1 1 calc(100% - 96px);min-width:0;order:3}#pwbox button{order:4}
  .bar,.wrap,.legend,#side{padding-left:var(--s3);padding-right:var(--s3)}
  #grid{margin-left:var(--s3);margin-right:var(--s3)}
  .days{display:flex;padding:var(--s2) var(--s3);background:var(--ground)}
@@ -305,7 +306,6 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
   <button id="tab-mo" aria-selected="false" onclick="setView('mo')">동아리 일정</button>
  </nav>
  <span class="sp"></span>
- <a class="guide" href="guide.html" hidden id="guidelink">사용법</a>
  <button id="mode" hidden onclick="showPw()"></button>
  <span id="pwbox" hidden style="display:none"><input id="pw" type="password" placeholder="부원 비밀번호" aria-label="부원 비밀번호" autocomplete="current-password" onkeydown="if(event.key==='Enter')savePw()"><button onclick="savePw()">확인</button></span>
 </div></header>
@@ -539,6 +539,6 @@ function saveEv(){if(busy)return;var e={kind:$('ek').value,title:$('etitle').val
 function delEv(){if(busy)return;var w=$('ewho').value.trim();if(!w)return bad('eerr','ewho','지우는 사람 이름을 적어 주세요');
  if(arm('edel'))api('removeEvent',[evId,w,pw()],done('edlg','일정을 지웠어요 (기록에 남음)'))}
 
-$('pw').value=pw();if(window.API_URL)$('guidelink').hidden=false;
+$('pw').value=pw();
 setView(localStorage.getItem('mepo_view')==='mo'?'mo':'wk');
 </script></body></html>
