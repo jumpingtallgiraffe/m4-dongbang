@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>동방 예약 사용법 · 메디컬포</title>
+<meta name="description" content="메디컬포 장전·양산 동방을 예약하는 법. 빈 칸을 누르고 팀 이름을 적으면 끝.">
+<style>
+/* Hallmark · v2.0.0 · shape: guide (one job: open the booking page) · theme: brand (Medical IV — ink bar, cream wordmark, one pink signal) · signature: the real phone screen of the booking grid · deal: manual */
+/* critique: a one-page how-to for club members opening the link from KakaoTalk on a phone; the real screens carry it, the words stay short */
+:root{
+ --ink:#111111;--ink-2:#2A2A2A;--cream:#FFFDEF;--on-ink-2:#C9C6B8;
+ --ground:#F3F2F1;--surface:#FCFBFB;--surface-2:#EDEDEB;--line:#DCDCD8;
+ --text:#111111;--text-2:#555555;
+ --accent:#C2185B;--accent-2:#A3154D;--on-accent:#FFFDEF;
+ --font:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+ --fs-s:14px;--fs-m:17px;--fs-l:20px;--fs-h2:clamp(26px,4.4vw,40px);--fs-xl:clamp(32px,6.4vw,56px);--s30:120px;
+ --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s6:24px;--s8:32px;--s12:48px;--s16:64px;--s24:96px;
+ --r-m:10px;--r-l:16px;--r-pill:999px;
+ --max:1040px;--dur:150ms;--lift:rgba(0,0,0,.18);
+}
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+body{margin:0;word-break:keep-all;font-family:var(--font);background:var(--ground);color:var(--text);font-size:var(--fs-m);line-height:1.6}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;transition:none}
+a{color:inherit}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--s6)}
+header{background:var(--ink)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;min-height:64px}
+header img{height:24px;width:auto;display:block}
+header a.go{color:var(--cream);text-decoration:none;font-size:var(--fs-s);padding:var(--s2) var(--s3);border-radius:var(--r-m);transition:background-color var(--dur)}
+header a.go:hover{background:var(--ink-2)}
+.cta{display:inline-flex;align-items:center;gap:var(--s2);min-height:52px;padding:0 var(--s6);border-radius:var(--r-pill);background:var(--accent);color:var(--on-accent);font-weight:700;font-size:var(--fs-m);text-decoration:none;transition:background-color var(--dur)}
+.cta:hover{background:var(--accent-2)}
+.cta:active{transform:translateY(1px)}
+.cta svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.hero{padding:var(--s12) 0 var(--s8)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,0.9fr);gap:var(--s12);align-items:center}
+h1{font-size:var(--fs-xl);line-height:1.2;margin:0 0 var(--s4);letter-spacing:-0.02em;overflow-wrap:break-word;min-width:0;text-wrap:balance}
+.lead{font-size:var(--fs-l);color:var(--text-2);margin:0 0 var(--s8)}
+.phone{justify-self:center;width:min(300px,100%);border-radius:28px;border:8px solid var(--ink);overflow:hidden;background:var(--ink);box-shadow:0 24px 48px var(--lift)}
+.phone img{display:block;width:100%;height:auto}
+section{padding:var(--s30) 0}
+h2{font-size:var(--fs-h2);line-height:1.25;letter-spacing:-0.015em;margin:0 0 var(--s8);text-wrap:balance}
+.steps .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s12);align-items:start}
+ol.how{list-style:none;margin:0;padding:0;display:grid;gap:var(--s8);counter-reset:n}
+ol.how li{counter-increment:n;display:grid;grid-template-columns:40px minmax(0,1fr);gap:var(--s4)}
+ol.how li::before{content:counter(n);width:40px;height:40px;border-radius:var(--r-pill);background:var(--ink);color:var(--cream);display:flex;align-items:center;justify-content:center;font-weight:700}
+ol.how b{display:block;font-size:var(--fs-m)}
+ol.how p{margin:var(--s1) 0 0;color:var(--text-2);font-size:var(--fs-s)}
+.notes{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ul.facts{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4) var(--s12)}
+ul.facts li{padding:var(--s3) 0;border-top:1px solid var(--line);font-size:var(--fs-s)}
+ul.facts li b{display:block;font-size:var(--fs-m);margin-bottom:var(--s1)}
+.warn b{color:var(--accent)}
+.end{background:var(--ink);color:var(--cream);padding:var(--s30) 0}
+.end .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s8);align-items:end}
+.end h2{margin:0;color:var(--cream)}
+.end p{color:var(--on-ink-2);margin:var(--s3) 0 0;font-size:var(--fs-m)}
+footer{background:var(--ink);color:var(--on-ink-2);font-size:var(--fs-s)}
+footer .wrap{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:var(--s4)}
+footer img{height:16px;opacity:.8}
+@media (max-width:760px){
+ .hero{padding:var(--s8) 0 var(--s6)}
+ .hero .wrap,.steps .wrap{grid-template-columns:minmax(0,1fr);gap:var(--s8)}
+ .steps .phone{order:-1}
+ section{padding:var(--s12) 0}
+ ul.facts{grid-template-columns:minmax(0,1fr)}
+ .end .wrap{grid-template-columns:minmax(0,1fr);align-items:start}
+ section,.end{padding:var(--s16) 0}
+ .wrap{padding:0 var(--s4)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.cta:active{transform:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <img src="logo.png" alt="Medical IV">
+ <a class="go" href="index.html">예약 화면으로</a>
+</div></header>
+
+<main>
+<div class="hero"><div class="wrap">
+ <div>
+  <h1>동방 예약, 이제 여기서 해요</h1>
+  <p class="lead">빈 칸을 누르고 팀 이름만 적으면 끝이에요. 카톡에 목록을 통째로 복사할 필요가 없어요.</p>
+  <a class="cta" href="index.html">예약하러 가기<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></a>
+ </div>
+ <div class="phone"><img src="img/week.webp" width="375" height="812" alt="장전 동방의 한 주 시간표. 월요일 18시 의류학과 대여, 수요일 17시 26학번 합주가 보인다."></div>
+</div></div>
+
+<section class="steps"><div class="wrap">
+ <div>
+  <h2>예약은 이렇게</h2>
+  <ol class="how">
+   <li><div><b>원하는 칸을 눌러요</b><p>날짜와 시각이 맞는 빈 칸을 누르면 아래에서 예약 판이 올라와요. 시간표에는 분홍 테두리로 자리가 표시돼요.</p></div></li>
+   <li><div><b>길이를 고르고 팀 이름을 적어요</b><p>1시간부터 3시간까지는 버튼으로 고르고, 그보다 길면 '날짜·방·시각 바꾸기'를 펼쳐요.</p></div></li>
+   <li><div><b>저장하고 카톡에 알려요</b><p>저장하면 바로 표에 들어가요. 단톡방에는 아래쪽 '카톡에 올릴 글 만들기'를 눌러 나온 글을 붙여 넣어요.</p></div></li>
+  </ol>
+ </div>
+ <div class="phone"><img src="img/sheet.webp" width="375" height="548" alt="빈 칸을 누르면 올라오는 예약 판. 날짜와 시간 요약, 1시간·1시간 30분·2시간·3시간 버튼, 팀·용도와 예약자 이름 칸이 있다." loading="lazy"></div>
+</div></section>
+
+<section class="notes"><div class="wrap">
+ <h2>알아 두면 좋은 것</h2>
+ <ul class="facts">
+  <li><b>겹치면 저장이 안 돼요</b>이미 잡힌 시간과 겹치면 누가 잡았는지 알려 주고 막아요.</li>
+  <li><b>고치거나 지울 때는 예약 칸을 눌러요</b>누가 언제 바꿨는지는 '고친 기록 보기'에 남아요.</li>
+  <li><b>오전은 접혀 있어요</b>9시~12시는 시간표 맨 위 '펼치기'를 누르면 나와요.</li>
+  <li><b>장전·양산은 위쪽 버튼으로</b>방마다 시간표가 따로 있어요.</li>
+  <li><b>공연·MT 일정도 볼 수 있어요</b>'동아리 일정' 탭에 달력으로 모여 있어요.</li>
+  <li class="warn"><b>링크는 단톡방 안에서만</b>비밀번호 없이 누구나 예약할 수 있어서, 밖으로 보내면 안 돼요.</li>
+ </ul>
+</div></section>
+
+<div class="end"><div class="wrap">
+ <div><h2>이 링크를 홈 화면에 추가해 두세요</h2><p>예약할 때마다 단톡방 공지를 찾지 않아도 돼요. 궁금한 건 단톡방에 물어봐 주세요.</p></div>
+ <a class="cta" href="index.html">예약하러 가기<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></a>
+</div></div>
+</main>
+
+<footer><div class="wrap">
+ <img src="logo.png" alt="Medical IV">
+ <span>메디컬포 동방 예약</span>
+</div></footer>
+</body>
+</html>
