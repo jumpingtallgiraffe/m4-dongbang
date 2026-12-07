@@ -222,6 +222,8 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
 #side .btns button{background:transparent;padding:0 var(--s3);font-weight:600;color:var(--text-2)}
 #side .btns button:hover{background:var(--surface-2);color:var(--text)}
 #side .btns button.main{color:var(--text)}
+#histbtn::after{content:'';display:inline-block;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 0 3px var(--s2)}
+#histbtn[aria-expanded=true]::after{transform:rotate(-135deg);margin-bottom:-3px}
 /* the member badge is a status, not a call to action */
 #mode{background:transparent;border:1px solid var(--on-ink-2);color:var(--on-ink)}
 #mode:hover{background:var(--ink-2)}
@@ -403,7 +405,7 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
  <div class="legend"><span><i style="background:var(--ink)"></i>합주</span><span><i style="background:var(--accent)"></i>레슨</span><span><i style="background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--ink)"></i>외부 대여</span><span class="tip">빈 칸을 누르면 예약</span></div>
  <div id="grid" tabindex="0" aria-label="시간표 (위아래로 스크롤)"></div>
  <div id="side">
-  <div class="btns"><button onclick="hist()">고친 기록 보기</button></div>
+  <div class="btns"><button id="histbtn" onclick="hist()" aria-expanded="false" aria-controls="out">고친 기록 보기</button></div>
   <pre id="out" hidden></pre>
  </div>
  <button class="p fab" onclick="openNew()">+ 예약</button>
@@ -593,7 +595,9 @@ function follow(b){var d=days(),x=pd(b.d);if(b.room!==room)setRoom(b.room);if(b.
 function arm(id){var b=$(id);if(b.classList.contains('arm'))return true;b.classList.add('arm');b.textContent='정말 지우기';return false}
 function del(){if(busy)return;var e=$('fw').value.trim();if(!e)return bad('ferr','fw','지우는 사람 이름을 적어 주세요');localStorage.setItem('mepo_me',e);
  if(arm('bdel'))api('remove',[editId,e,pw()],done('dlg','지웠어요 (기록에 남음)'))}
-function hist(){api('history',[pw()],function(r){$('out').hidden=false;$('out').textContent=r.ok?(r.items.length?r.items.map(function(x){return x[0]+'  '+x[1]+'  '+x[2]+(x[3]?'\n   전: '+x[3]:'')+(x[4]?'\n   후: '+x[4]:'')}).join('\n'):'아직 고친 기록이 없어요'):'고친 기록은 부원 비밀번호를 넣어야 볼 수 있어요'})}
+/* 고친 기록: 누르면 펼치고, 다시 누르면 접기 */
+function hist(){var b=$('histbtn');if(!$('out').hidden){$('out').hidden=true;b.setAttribute('aria-expanded','false');b.textContent='고친 기록 보기';return}
+ api('history',[pw()],function(r){$('out').hidden=false;b.setAttribute('aria-expanded','true');b.textContent='고친 기록 접기';$('out').textContent=r.ok?(r.items.length?r.items.map(function(x){return x[0]+'  '+x[1]+'  '+x[2]+(x[3]?'\n   전: '+x[3]:'')+(x[4]?'\n   후: '+x[4]:'')}).join('\n'):'아직 고친 기록이 없어요'):'고친 기록은 부원 비밀번호를 넣어야 볼 수 있어요'})}
 
 /* ---------- 월간: 동아리 일정 ---------- */
 function mvM(n){mbase=n?new Date(mbase.getFullYear(),mbase.getMonth()+n,1):new Date(new Date().getFullYear(),new Date().getMonth(),1);if(!n)sel=ymd(new Date());loadM()}
