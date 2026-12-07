@@ -508,7 +508,13 @@ document.addEventListener('click',function(e){var b=e.target.closest('.durs butt
 function fill(b){$('fd').value=b.d;$('fr').value=b.room;$('fs').value=b.s;$('fh').value=b.e-b.s;setTimeout(syncDur,0);$('fn').value=b.name||'';$('fw').value=String(b.who||'').replace(/^카톡 옮김\((.*)\)$/,'$1')||me();$('ferr').textContent='';
  var seen={};$('names').innerHTML=items.map(function(x){return x.name}).filter(function(n){if(seen[n])return false;return seen[n]=1}).map(function(n){return '<option value="'+esc(n)+'">'}).join('')}
 var lastFocus=null;
-function openNew(ds,t){if(!need())return;$('fmore').open=!(ds&&t!=null);if(ds&&t!=null){var n=new Date();if(ds<ymd(n)||(ds===ymd(n)&&t+30<=n.getHours()*60+n.getMinutes()))toast('지난 시간이에요. 기록용이면 그대로 저장하세요')}editId=null;$('dt').textContent='새 예약';var s=t!=null?t:18*60;fill({d:ds||ymd(days()[narrow()?dayIdx:0]),room:room,s:s,e:Math.min(s+120,24*60)});show('dlg',false);$('fn').focus()}
+/* '+ 예약' 버튼: 보고 있는 날(오늘이면 지금 이후)부터 2시간 비는 첫 시각을 골라 빈 칸 누른 것과 같게 연다 */
+function pickSlot(){var all=days(),n=new Date(),today=ymd(n),nowM=n.getHours()*60+n.getMinutes(),i0=narrow()?dayIdx:0;
+ for(var k=0;k<7;k++){var x=all[(i0+k)%7],ds=ymd(x);if(ds<today)continue;
+  for(var t=(ds===today?Math.max(HV*60,Math.ceil(nowM/30)*30):HV*60);t+60<=24*60;t+=30){var e=Math.min(t+120,24*60);
+   if(!items.some(function(b){return b.d===ds&&b.room===room&&b.s<e&&t<b.e}))return {ds:ds,t:t}}}
+ return {ds:ymd(all[i0]),t:18*60}}
+function openNew(ds,t){if(!need())return;if(!ds&&t==null){var p=pickSlot();ds=p.ds;t=p.t}$('fmore').open=!(ds&&t!=null);if(ds&&t!=null){var n=new Date();if(ds<ymd(n)||(ds===ymd(n)&&t+30<=n.getHours()*60+n.getMinutes()))toast('지난 시간이에요. 기록용이면 그대로 저장하세요')}editId=null;$('dt').textContent='새 예약';var s=t!=null?t:18*60;fill({d:ds||ymd(days()[narrow()?dayIdx:0]),room:room,s:s,e:Math.min(s+120,24*60)});show('dlg',false);$('fn').focus()}
 function openEdit(id){$('fmore').open=false;var pool=items.concat(mItems||[]);if(!full){var b=pool.filter(function(x){return x.id===id})[0];toast(b.name+' '+hm(b.s)+'~'+hm(b.e));return}var b=pool.filter(function(x){return x.id===id})[0];if(!b)return;editId=id;$('dt').textContent='예약 고치기';fill(b);show('dlg',true);if(!narrow())$('fn').focus()}
 function copyAsNew(){editId=null;$('fmore').open=true;$('dt').textContent='새 예약 (복사)';$('fd').value='';$('fw').value=me()||$('fw').value;show('dlg',false);$('ferr').textContent='날짜를 고르고 저장하세요';$('fd').focus()}
 function setInert(on){['hdr','v-wk','v-mo'].forEach(function(i){$(i).inert=on});document.querySelector('nav.tabs').inert=on;document.body.classList.toggle('modal',on)}
