@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>메디컬포 동방 예약</title>
 <meta name="description" content="메디컬포 장전·양산 동방 예약과 동아리 일정">
 <style>
@@ -25,7 +25,7 @@
  /* space (4px scale) */
  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s8:32px;--s12:48px;--s24:96px;
  --r-s:4px;--r-ev:6px;--r-m:8px;--r-l:12px;--r-xl:16px;--r-pill:999px;
- --row:28px;--ctl:40px;--hit:44px;
+ --row:22px;--ctl:40px;--hit:44px;
  --dur-micro:120ms;--dur-short:180ms;
  --max:1200px;
 }
@@ -265,6 +265,11 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
 @media (max-width:720px){
  .dlg{background:var(--shade-light)}
  .dlg .box{max-height:62vh}
+ .dlg input,.dlg select,.dlg textarea{font-size:16px}
+ html,body{overflow-x:clip}
+ .dlg{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}
+ body.kb .dlg .box{max-height:100%;border-radius:0;animation:none}
+ body.kb .dlg .box::before{display:none}
 
  .wk tr:not(.hour) td.slot{border-top-color:transparent}
  .wk td.t{vertical-align:top;font-size:10px;padding-top:0}
@@ -281,7 +286,7 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
  .wk th{padding:var(--s1) 0;font-size:var(--fs-xs);line-height:1.2}
  .wk th .dw,.wk th .dd{display:block}
  .wk th .dd{font-size:13px;font-weight:700}
- :root{--row:24px}
+ :root{--row:20px}
  .bk{left:1px;right:1px;padding:2px 3px;font-size:11px;line-height:1.25;border-radius:var(--r-s)}
  .bk b{font-weight:600;-webkit-line-clamp:4;word-break:keep-all;overflow-wrap:anywhere}
  .bk small{font-size:10px}
@@ -460,6 +465,9 @@ function firstAm(){var all=days(),m=HV*60;all.forEach(function(x){var ds=ymd(x);
 function sizeGrid(){if(narrow()){$('grid').style.maxHeight='';return}var g=$('grid'),top=g.getBoundingClientRect().top+window.scrollY,avail=window.innerHeight-(top-window.scrollY>0?top-window.scrollY:$('hdr').offsetHeight)-16;g.style.maxHeight=Math.max(360,avail)+'px'}
 (function(){var lastY=window.scrollY;window.addEventListener('scroll',function(){if(!narrow()||view!=='wk')return;var y=window.scrollY,d=$('days'),gt=$('grid').getBoundingClientRect().top+y;
  if(y>lastY+4&&y>gt-60)d.classList.add('hide');else if(y<lastY-4||y<gt-60)d.classList.remove('hide');lastY=y},{passive:true})})();
+// 폰 키보드: 실제로 보이는 높이(visualViewport)에 예약 판을 맞추고, 누른 칸을 가운데로
+(function(){var vv=window.visualViewport;if(!vv)return;function f(){var r=document.documentElement.style;r.setProperty('--vvh',vv.height+'px');r.setProperty('--vvt',vv.offsetTop+'px');document.body.classList.toggle('kb',vv.height<window.innerHeight*0.75)}vv.addEventListener('resize',f);vv.addEventListener('scroll',f);f()})();
+document.addEventListener('focusin',function(e){var t=e.target;if(narrow()&&t.closest&&t.closest('.dlg')&&/INPUT|TEXTAREA/.test(t.tagName))setTimeout(function(){t.scrollIntoView({block:'center',behavior:'smooth'})},250)});
 window.addEventListener('resize',function(){clearTimeout(window._rt);window._rt=setTimeout(function(){view==='wk'?drawW():drawM()},150)});
 (function(){for(var t=0;t<24*60;t+=30)$('fs').innerHTML+='<option value="'+t+'">'+hm(t)+'</option>';for(var i=1;i<=24;i++)$('fh').innerHTML+='<option value="'+i*30+'">'+(i/2)+'시간</option>';
  $('ek').innerHTML=KINDS.map(function(k){return '<option>'+k+'</option>'}).join('');
