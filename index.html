@@ -389,14 +389,18 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
  </div>
 </div></div>
 
-<script>window.API_URL='https://script.google.com/macros/s/AKfycbw2aB-i-AfanztPF4jCZB-1ZGbgQPprN__WZCsZhVusAf_fEgLbLrphBjqKDSR8DdCI3w/exec';</script>
+<script>window.API_URL='https://script.google.com/macros/s/AKfycbw2aB-i-AfanztPF4jCZB-1ZGbgQPprN__WZCsZhVusAf_fEgLbLrphBjqKDSR8DdCI3w/exec';window.fbReady=new Promise(function(r){window._fbResolve=r});</script>
+<script type="module" src="fb.js"></script>
 <script>
 var W='일월화수목금토',KINDS=['공연','합주','행사','회의','모집','기타'];
 var view='wk',room='장전',base=monday(new Date()),mbase=new Date(new Date().getFullYear(),new Date().getMonth(),1),sel=ymd(new Date());
 var items=[],evs=[],full=false,editId=null,evId=null,dayIdx=(new Date().getDay()+6)%7,busy=0,mItems=[],mEvs=[],upEvs=[];
 var H0=9,H1=24,HV=12; /* 9시부터 그리고, 처음엔 12시부터 보여 준다 */
 var WRITES={add:1,update:1,remove:1,addEvent:1,updateEvent:1,removeEvent:1};
-var api=window.API_URL?function(fn,args,cb){spin(1);var u=window.API_URL,req=WRITES[fn]?fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args})}):fetch(u+'?fn='+encodeURIComponent(fn)+'&args='+encodeURIComponent(JSON.stringify(args)));
+var api=window.fbReady?function(fn,args,cb){spin(1);var a=args.slice();
+ if(fn==='update'||fn==='remove'){var pool=(typeof items!=='undefined'&&items||[]).concat(typeof mItems!=='undefined'&&mItems||[]),h=pool.filter(function(x){return x.id===a[0]})[0];if(h){var at={room:h.room,d:h.d};if(fn==='update')a[1].from=at;else a[3]=at}}
+ Promise.race([window.fbReady,new Promise(function(_,no){setTimeout(function(){no(new Error('시간 초과'))},15000)})]).then(function(F){return F[fn].apply(null,a)}).then(function(x){spin(-1);cb(x)}).catch(function(e){spin(-1);toast('연결이 안 돼요. 잠시 뒤 다시 해 주세요 ('+e.message+')')})}
+ :window.API_URL?function(fn,args,cb){spin(1);var u=window.API_URL,req=WRITES[fn]?fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args})}):fetch(u+'?fn='+encodeURIComponent(fn)+'&args='+encodeURIComponent(JSON.stringify(args)));
  req.then(function(r){if(!r.ok)throw new Error('서버 응답 '+r.status);return r.json()}).then(function(x){spin(-1);cb(x)}).catch(function(e){spin(-1);toast('연결이 안 돼요. 잠시 뒤 다시 해 주세요 ('+e.message+')')})}
  :(typeof google!=='undefined'&&google.script)?function(fn,args,cb){spin(1);var r=google.script.run.withSuccessHandler(function(x){spin(-1);cb(x)}).withFailureHandler(function(e){spin(-1);toast('오류: '+e.message)});r[fn].apply(r,args)}:function(fn,a,cb){spin(1);window.MOCK(fn,a,function(x){spin(-1);cb(x)})};
 function $(i){return document.getElementById(i)}
