@@ -158,6 +158,13 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
 .chk{display:flex;align-items:center;gap:var(--s2);font-weight:400!important}
 .chk input{width:auto;min-height:0}
 [hidden]{display:none!important}
+.lrow{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s2);margin:var(--s3) 0 var(--s1)}
+.dlg .lrow label{margin:0}
+.kinds{display:flex;gap:var(--s1);flex:none}
+.kinds button{min-height:32px;padding:0 var(--s3);border:0;border-radius:var(--r-pill);background:var(--surface-2);color:var(--text-2);font-size:var(--fs-s);font-weight:600}
+.kinds button[aria-pressed=true]{background:var(--ink);color:var(--on-ink)}
+.kinds button[aria-pressed=true][data-k=lesson]{background:var(--accent);color:var(--on-accent)}
+.kinds button[aria-pressed=true][data-k=ext]{background:var(--surface);color:var(--text);box-shadow:inset 0 0 0 2px var(--ink)}
 .linkish{background:transparent;border:0;padding:0;min-height:var(--hit);color:var(--text-2);font-size:var(--fs-s);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .linkish:hover{color:var(--text)}
 #fn::-webkit-calendar-picker-indicator{display:none!important;opacity:0}
@@ -398,7 +405,7 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
   <label for="fr">방</label><div class="selwrap"><select id="fr" onchange="syncDur()"><option>장전</option><option>양산</option></select></div>
   <div class="two"><div><label for="fs">시작</label><div class="selwrap"><select id="fs" onchange="syncDur()"></select></div></div><div><label for="fh">몇 시간</label><div class="selwrap"><select id="fh" onchange="syncDur()"></select></div></div></div>
  </details>
- <label for="fn">팀·용도</label><input id="fn" autocomplete="off" list="names" placeholder="예: 26 A팀 합주, 드럼 레슨">
+ <div class="lrow"><label for="fn">팀·용도</label><div class="kinds" role="group" aria-label="종류"><button type="button" data-k="band" onclick="setKind(this.dataset.k,1)">합주</button><button type="button" data-k="lesson" onclick="setKind(this.dataset.k,1)">레슨</button><button type="button" data-k="ext" onclick="setKind(this.dataset.k,1)">외부 대여</button></div></div><input id="fn" autocomplete="off" list="names" placeholder="예: 26 A팀 합주, 드럼 레슨" oninput="if(!kindHand)setKind(guessKind(this.value))">
  <datalist id="names"></datalist>
  <label for="fw">최종 수정자 이름 <span>마지막으로 고친 사람으로 남아요</span></label><input id="fw" autocomplete="name">
  <button type="button" id="bcopy" class="linkish" onclick="copyAsNew()">이 예약을 다른 날로 복사</button>
@@ -429,7 +436,7 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
 </div></div>
 
 <script>window.API_URL='https://script.google.com/macros/s/AKfycbw2aB-i-AfanztPF4jCZB-1ZGbgQPprN__WZCsZhVusAf_fEgLbLrphBjqKDSR8DdCI3w/exec';window.fbReady=new Promise(function(r){window._fbResolve=r});</script>
-<script type="module" src="fb.js?v=eaa1ee14"></script>
+<script type="module" src="fb.js?v=07cffebe"></script>
 <script>
 var W='일월화수목금토',KINDS=['공연','합주','행사','회의','모집','기타'];
 var view='wk',room='장전',base=monday(new Date()),mbase=new Date(new Date().getFullYear(),new Date().getMonth(),1),sel=ymd(new Date());
@@ -469,7 +476,9 @@ function setRoom(r){room=r;window._scrolled=0;window._amOpen=0;['장전','양산
 function mvW(n){if(n)base=addD(base,n);else{base=monday(new Date());dayIdx=(new Date().getDay()+6)%7}window._scrolled=0;window._amOpen=0;loadW()}
 function days(){var a=[];for(var i=0;i<7;i++)a.push(addD(base,i));return a}
 function loadW(){var d=days();api('week',[ymd(d[0]),ymd(d[6]),pw()],function(r){items=r.items;evs=r.events||[];full=r.full;setMode();drawW()})}
-function kind(n){return /레슨/.test(n)?'lesson':/대여/.test(n)?'ext':''}
+function guessKind(n){return /레슨/.test(n)?'lesson':/대여/.test(n)?'ext':'band'}
+function kind(b){var k=b&&b.kind||guessKind(b&&b.name||'');return k==='band'?'':k}
+var curKind='band',kindHand=0;function setKind(k,hand){curKind=k;if(hand)kindHand=1;document.querySelectorAll('.kinds button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.k===k)})}
 function evOn(ds,list){return (list||evs).filter(function(e){return e.d<=ds&&e.d2>=ds}).sort(function(a,b){return (a.time||'').localeCompare(b.time||'')})}
 function drawW(){var all=days(),today=ymd(new Date()),d=all,now=new Date(),nowM=now.getHours()*60+now.getMinutes();
  $('wk').textContent=(all[0].getMonth()+1)+'/'+all[0].getDate()+' ~ '+(all[6].getMonth()+1)+'/'+all[6].getDate();
@@ -481,7 +490,7 @@ function drawW(){var all=days(),today=ymd(new Date()),d=all,now=new Date(),nowM=
  for(var t=t0;t<H1*60;t+=30){h+='<tr data-t="'+t+'" class="'+(t%60?'':'hour')+'"><td class="t">'+(t%60?'':(narrow()?String(t/60):hm(t)))+'</td>';
   d.forEach(function(x){var ds=ymd(x),b=items.filter(function(b){return b.d===ds&&b.room===room&&(b.s===t||(b.s<t0&&t===t0&&b.e>t0))})[0],past=ds<today||(ds===today&&t+30<=nowM);
    var nl=(ds===today&&nowM>=t&&nowM<t+30)?'<div class="nowline" style="top:'+Math.round((nowM-t)/30*row)+'px"></div>':'';
-   h+='<td class="slot'+(past?' past':'')+'"><button class="slotbtn" data-k="'+ds+'|'+t+'" aria-label="'+md(ds)+' '+hm(t)+' 예약하기" onclick="openNew(\''+ds+'\','+t+')"></button>'+nl+(b?'<button class="bk '+kind(b.name)+'" style="height:'+((Math.min(b.e,H1*60)-Math.max(b.s,t0))/30*(row+1)-3)+'px" onclick="event.stopPropagation();openEdit(\''+b.id+'\')"><b>'+esc(b.name)+'</b><small>'+hm(b.s)+'<span class="end">~'+hm(b.e)+'</span>'+(b.who?'<span class="who"> · '+esc(whoS(b.who))+'</span>':'')+'</small></button>':'')+'</td>'});h+='</tr>'}
+   h+='<td class="slot'+(past?' past':'')+'"><button class="slotbtn" data-k="'+ds+'|'+t+'" aria-label="'+md(ds)+' '+hm(t)+' 예약하기" onclick="openNew(\''+ds+'\','+t+')"></button>'+nl+(b?'<button class="bk '+kind(b)+'" style="height:'+((Math.min(b.e,H1*60)-Math.max(b.s,t0))/30*(row+1)-3)+'px" onclick="event.stopPropagation();openEdit(\''+b.id+'\')"><b>'+esc(b.name)+'</b><small>'+hm(b.s)+'<span class="end">~'+hm(b.e)+'</span>'+(b.who?'<span class="who"> · '+esc(whoS(b.who))+'</span>':'')+'</small></button>':'')+'</td>'});h+='</tr>'}
  var g=$('grid'),keep=g.scrollTop;g.innerHTML=h+'</table>';
  document.documentElement.style.setProperty('--hdr',$('hdr').offsetHeight+'px');
  var th=g.querySelector('th');if(th)document.documentElement.style.setProperty('--thh',th.offsetHeight+'px');
@@ -507,7 +516,7 @@ function need(){if(!full){toast('예약·일정을 넣으려면 위쪽에 부원
 function syncDur(){var s0=+$('fs').value,m=+$('fh').value,e=s0+m,d=$('fd').value;document.querySelectorAll('.durs button').forEach(function(x){x.setAttribute('aria-pressed',+x.dataset.m===m)});$('fsum').textContent=(d?md(d)+' ':'날짜 미정 ')+$('fr').value+' · '+hm(s0)+' ~ '+(e>24*60?'자정 넘김':hm(e));ghost()}
 function ghost(){document.querySelectorAll('.ghost').forEach(function(g){g.remove()});if($('dlg').style.display!=='flex'||editId)return;var b=document.querySelector('.slotbtn[data-k="'+$('fd').value+'|'+$('fs').value+'"]');if(!b||$('fr').value!==room)return;var row=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--row'))||26,g=document.createElement('div');g.className='ghost';g.style.height=(+$('fh').value/30*(row+1)-3)+'px';b.parentNode.appendChild(g)}
 document.addEventListener('click',function(e){var b=e.target.closest('.durs button');if(b){$('fh').value=b.dataset.m;syncDur()}});
-function fill(b){$('fd').value=b.d;$('fr').value=b.room;$('fs').value=b.s;$('fh').value=b.e-b.s;setTimeout(syncDur,0);$('fn').value=b.name||'';$('fw').value=me();$('ferr').textContent='';
+function fill(b){$('fd').value=b.d;$('fr').value=b.room;$('fs').value=b.s;$('fh').value=b.e-b.s;setTimeout(syncDur,0);$('fn').value=b.name||'';kindHand=b.kind?1:0;setKind(b.kind||guessKind(b.name||''));$('fw').value=me();$('ferr').textContent='';
  var seen={};$('names').innerHTML=items.map(function(x){return x.name}).filter(function(n){if(seen[n])return false;return seen[n]=1}).map(function(n){return '<option value="'+esc(n)+'">'}).join('')}
 var lastFocus=null;
 /* '+ 예약' 버튼: 보고 있는 날(오늘이면 지금 이후)부터 2시간 비는 첫 시각을 골라 빈 칸 누른 것과 같게 연다 */
@@ -526,7 +535,7 @@ function show(id,edit){lastFocus=document.activeElement;clearInv();setInert(true
 function closeDlg(id){$(id).style.display='none';document.querySelectorAll('.ghost').forEach(function(g){g.remove()});setInert(false);clearInv();if(lastFocus&&lastFocus.focus)lastFocus.focus()}
 document.addEventListener('keydown',function(e){if(e.key==='Escape')['dlg','edlg'].forEach(function(i){if($(i).style.display==='flex')closeDlg(i)})});
 ['dlg','edlg'].forEach(function(i){$(i).addEventListener('click',function(e){if(e.target===$(i))closeDlg(i)})});
-function form(){return{d:$('fd').value,room:$('fr').value,s:+$('fs').value,e:+$('fs').value+ +$('fh').value,name:$('fn').value.trim(),who:$('fw').value.trim(),editor:$('fw').value.trim()}}
+function form(){return{d:$('fd').value,room:$('fr').value,s:+$('fs').value,e:+$('fs').value+ +$('fh').value,name:$('fn').value.trim(),who:$('fw').value.trim(),editor:$('fw').value.trim(),kind:curKind}}
 function done(id,msg){return function(r){if(!r.ok){bad(id==='dlg'?'ferr':'eerr',null,r.msg);return}closeDlg(id);toast(msg);reload()}}
 function save(){if(busy)return;var b=form();
  if(!b.d)return bad('ferr','fd','날짜를 골라 주세요');
@@ -569,7 +578,7 @@ function drawM(){var r=mRange(),today=ymd(new Date()),nar=narrow(),LN=3,h='<div 
 function evLine(e,withDate){return '<button type="button" class="ev evb" onclick="openEvView(\''+e.id+'\')"><span class="tag" style="background:'+kc(e.kind)+'">'+esc(e.kind)+'</span><span class="body"><b>'+esc(e.title)+'</b><small>'+(withDate?md(e.d)+(e.d2!==e.d?' ~ '+md(e.d2):'')+' · ':(e.d2!==e.d?md(e.d)+' ~ '+md(e.d2)+' · ':''))+(e.time||'종일')+(e.place?' · '+esc(e.place):'')+'</small>'+(e.memo?'<small>'+esc(e.memo)+'</small>':'')+(e.who?'<small>올린 사람: '+esc(e.who)+'</small>':'')+'</span></button>'}
 function drawDay(){var es=evOn(sel,mEvs),bs=mItems.filter(function(b){return b.d===sel}).sort(function(a,b){return a.room.localeCompare(b.room)||a.s-b.s});
  var h='<h3>'+md(sel)+'</h3>'+(es.length?es.map(function(e){return evLine(e,false)}).join(''):'<div class="empty">이 날 동아리 일정 없음</div>');
- h+='<h3 style="margin-top:14px">동방 예약</h3>'+(bs.length?bs.map(function(b){return '<button type="button" class="ev evb" onclick="openEdit(\''+b.id+'\')"><span class="tag" style="background:'+(kind(b.name)==='lesson'?'var(--accent)':kind(b.name)==='ext'?'var(--k-ext)':'var(--ink)')+'">'+b.room+'</span><span class="body"><b>'+esc(b.name)+'</b><small>'+hm(b.s)+'~'+hm(b.e)+(b.who?' · '+esc(whoS(b.who)):'')+'</small></span></button>'}).join(''):'<div class="empty">비어 있음</div>');
+ h+='<h3 style="margin-top:14px">동방 예약</h3>'+(bs.length?bs.map(function(b){return '<button type="button" class="ev evb" onclick="openEdit(\''+b.id+'\')"><span class="tag" style="background:'+(kind(b)==='lesson'?'var(--accent)':kind(b)==='ext'?'var(--k-ext)':'var(--ink)')+'">'+b.room+'</span><span class="body"><b>'+esc(b.name)+'</b><small>'+hm(b.s)+'~'+hm(b.e)+(b.who?' · '+esc(whoS(b.who)):'')+'</small></span></button>'}).join(''):'<div class="empty">비어 있음</div>');
  h+='<div class="acts"><button onclick="goWeek(\''+sel+'\')">이 날 동방 표 보기</button>'+(full?'<button class="p" onclick="openEv(\''+sel+'\')">+ 이 날 일정</button>':'')+'</div>';
  $('dayp').innerHTML=h}
 function drawUp(){$('upc').innerHTML='<h3>다가오는 일정 (90일)</h3>'+(upEvs.length?upEvs.slice().sort(function(a,b){return a.d.localeCompare(b.d)||(a.time||'').localeCompare(b.time||'')}).slice(0,12).map(function(e){return evLine(e,true)}).join(''):'<div class="empty">등록된 일정이 없어요'+(full?' — 위의 "+ 일정"으로 넣어 주세요':'')+'</div>')}

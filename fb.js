@@ -21,6 +21,7 @@ const app = initializeApp({
 const db = getFirestore(app);
 
 const ROOMS = ['장전', '양산'];
+const KINDS = ['band', 'lesson', 'ext']; // 합주·레슨·외부 대여(없으면 이름으로 추측)
 const EV_KINDS = ['공연', '합주', '행사', '회의', '모집', '기타'];
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const hm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
@@ -52,12 +53,12 @@ function clash(list, b, ignoreId) {
   return c.length ? '겹침: ' + c.map(r => r.name + ' ' + hm(r.s) + '~' + hm(r.e)).join(', ') : '';
 }
 const itemsOf = snap => (snap.exists() ? snap.data().items || [] : []);
-const pack = (room, d, items) => ({ room, d, items: items.map(({ id, s, e, name, who }) => ({ id, s, e, name, who })) });
+const pack = (room, d, items) => ({ room, d, items: items.map(({ id, s, e, name, who, kind }) => (KINDS.includes(kind) ? { id, s, e, name, who, kind } : { id, s, e, name, who })) });
 
 async function bookings(from, to) {
   const q = to ? query(collection(db, 'days'), where('d', '>=', from), where('d', '<=', to)) : query(collection(db, 'days'), where('d', '>=', from));
   const out = [];
-  (await getDocs(q)).forEach(s => { const x = s.data(); (x.items || []).forEach(i => out.push({ id: i.id, d: x.d, room: x.room, s: i.s, e: i.e, name: i.name, who: i.who })); });
+  (await getDocs(q)).forEach(s => { const x = s.data(); (x.items || []).forEach(i => out.push({ id: i.id, d: x.d, room: x.room, s: i.s, e: i.e, name: i.name, who: i.who, kind: i.kind || '' })); });
   return out;
 }
 async function evList(from, to) {
@@ -110,7 +111,7 @@ const F = {
       const old = oldList.find(i => i.id === id);
       if (!old) return fail('이미 지워졌거나 없는 예약입니다');
       const c = clash(newList, b, id); if (c) return fail(c);
-      const item = { id, s: b.s, e: b.e, name: b.name, who: b.who };
+      const item = { id, s: b.s, e: b.e, name: b.name, who: b.who, kind: b.kind };
       if (same) tx.set(oldRef, pack(at.room, at.d, oldList.map(i => (i.id === id ? item : i))));
       else { tx.set(oldRef, pack(at.room, at.d, oldList.filter(i => i.id !== id))); tx.set(newRef, pack(b.room, b.d, newList.concat([item]))); }
       stamp(tx, b.editor || b.who, '고침', desc({ ...old, d: at.d, room: at.room }), desc(b));
