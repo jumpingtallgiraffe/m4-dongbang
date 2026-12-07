@@ -3,10 +3,12 @@
 // 저장 구조: days/{방}_{날짜} = {room, d, items:[{id,s,e,name,who}]} — 하루·방 한 문서라 겹침 검사가 한 번에(트랜잭션) 끝난다.
 //           events/{id}, log/{자동}, meta/rev(바뀔 때마다 숫자 +1 → 다른 사람 화면이 알아서 새로고침)
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+// lite 판: 계속 열어 두는 연결(WebChannel) 없이 보통 요청·응답(fetch)만 쓴다.
+// 12-08 카톡 안 브라우저(아이폰)에서 저장은 되는데 응답이 안 와 '불러오는 중'이 안 끝나던 문제 때문에 바꿈.
 import {
-  getFirestore, doc, collection, getDoc, getDocs, setDoc, deleteDoc, addDoc, query, where, orderBy, limit,
-  runTransaction, onSnapshot, serverTimestamp, increment
-} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+  getFirestore, doc, collection, getDoc, getDocs, query, where, orderBy, limit,
+  runTransaction, serverTimestamp, increment
+} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-lite.js';
 
 const app = initializeApp({
   apiKey: 'AIzaSyCoBh0u-13d32gVpgqwhNVfHtNG_BR8uSw',
@@ -157,9 +159,18 @@ async function saveEvent(id, e, what) {
   });
 }
 
-// 다른 사람이 바꾸면 화면이 알아서 다시 불러온다(처음 한 번은 건너뜀).
-let first = true;
-onSnapshot(revRef, () => { if (first) { first = false; return; } if (typeof window.reload === 'function' && !document.querySelector('.dlg[style*="flex"]')) window.reload(); }, () => {});
+// 다른 사람이 바꾸면 화면이 알아서 다시 불러온다: 화면이 보이는 동안 15초마다 '바뀜 숫자'만 확인.
+let lastRev = null;
+async function checkRev() {
+  if (document.hidden) return;
+  try {
+    const s = await getDoc(revRef), n = s.exists() ? s.data().n : 0;
+    if (lastRev !== null && n !== lastRev && typeof window.reload === 'function' && !document.querySelector('.dlg[style*="flex"]')) window.reload();
+    lastRev = n;
+  } catch (e) {}
+}
+checkRev(); setInterval(checkRev, 15000);
+document.addEventListener('visibilitychange', checkRev);
 
 window.FB = F;
 window._fbResolve && window._fbResolve(F);
