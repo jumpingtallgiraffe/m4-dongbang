@@ -88,8 +88,6 @@ input:hover,select:hover,textarea:hover{border-color:var(--text-3)}
 .wrap{padding:0 var(--s4) var(--s3)}
 #grid{overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:var(--r-l);background:var(--surface);margin:0 var(--s4) var(--s3);padding:0}
 #grid table.wk{border:0}
-.amhint{border:0;background:var(--accent-soft);color:var(--text);min-height:32px;padding:0 var(--s3);border-radius:var(--r-m);font-size:var(--fs-s)}
-.amhint:hover{background:var(--accent-soft);text-decoration:underline}
 table.wk{border-collapse:collapse;width:100%;table-layout:fixed;background:var(--surface);font-size:var(--fs-s);border:1px solid var(--line)}
 .wk th{background:var(--surface-2);padding:var(--s2) var(--s1);font-weight:600;font-size:var(--fs-s);position:sticky;top:0;z-index:5;font-variant-numeric:tabular-nums}
 .wk th.today{background:var(--ink);color:var(--on-ink)}
@@ -152,6 +150,11 @@ pre{background:var(--surface);border:1px solid var(--line);border-radius:var(--r
 .dlg label{display:block;margin:var(--s3) 0 var(--s1);font-size:var(--fs-s);font-weight:600}
 .dlg label span{font-weight:400;color:var(--text-2)}
 .dlg input,.dlg select,.dlg textarea{width:100%}
+/* 아이폰 날짜 칸은 자기 최소 너비가 있어 판을 옆으로 밀어낸다: 모양을 풀고 너비를 강제로 맞춤 */
+.dlg input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left}
+.dlg input[type=date]::-webkit-date-and-time-value{text-align:left}
+.dlg .box{overflow-x:hidden}
+.two>div{min-width:0}
 .dlg textarea{min-height:64px;resize:vertical}
 .two{display:flex;gap:var(--s3)}.two>div{flex:1;min-width:0}
 .err{color:var(--danger);font-size:var(--fs-s);min-height:20px;margin-top:var(--s2);font-weight:600}
@@ -235,9 +238,6 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
 
 
 .amrow td{height:auto;padding:0;border:0}
-.amopen{width:100%;min-height:var(--hit);border-radius:0;background:var(--surface-2);color:var(--text-2);font-size:var(--fs-s);font-weight:600}
-.amopen:hover{background:var(--surface-3);color:var(--text)}
-@media (max-width:720px){.legend .amhint{display:none}}
 
 
 .dhead{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);margin-bottom:var(--s1)}
@@ -337,7 +337,7 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
   <button class="p barnew" onclick="openNew()">+ 예약</button>
  </div>
  <div class="days" id="days" role="group" aria-label="요일 고르기"></div>
- <div class="legend"><span><i style="background:var(--ink)"></i>합주</span><span><i style="background:var(--accent)"></i>레슨</span><span><i style="background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--ink)"></i>외부 대여</span><button class="amhint" id="amhint" hidden onclick="if(narrow()){window._amOpen=1;drawW()}else scrollGrid(firstAm())"></button></div>
+ <div class="legend"><span><i style="background:var(--ink)"></i>합주</span><span><i style="background:var(--accent)"></i>레슨</span><span><i style="background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--ink)"></i>외부 대여</span></div>
  <div id="grid" tabindex="0" aria-label="시간표 (위아래로 스크롤)"></div>
  <div id="side">
   <p class="hint" style="margin:0">빈 칸을 누르면 그 시각으로 예약, 예약을 누르면 고치기·지우기·복사.</p>
@@ -411,7 +411,7 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
 var W='일월화수목금토',KINDS=['공연','합주','행사','회의','모집','기타'];
 var view='wk',room='장전',base=monday(new Date()),mbase=new Date(new Date().getFullYear(),new Date().getMonth(),1),sel=ymd(new Date());
 var items=[],evs=[],full=false,editId=null,evId=null,dayIdx=(new Date().getDay()+6)%7,busy=0,mItems=[],mEvs=[],upEvs=[];
-var H0=9,H1=24,HV=12; /* 9시부터 그리고, 처음엔 12시부터 보여 준다 */
+var H0=9,H1=24,HV=12; /* 표는 12시(HV)부터. 그 주·그 방에 오전 예약이 있을 때만 그 시각부터 위로 늘린다 */
 var WRITES={add:1,update:1,remove:1,addEvent:1,updateEvent:1,removeEvent:1};
 var api=window.fbReady?function(fn,args,cb){spin(1);var a=args.slice();
  if(fn==='update'||fn==='remove'){var pool=(typeof items!=='undefined'&&items||[]).concat(typeof mItems!=='undefined'&&mItems||[]),h=pool.filter(function(x){return x.id===a[0]})[0];if(h){var at={room:h.room,d:h.d};if(fn==='update')a[1].from=at;else a[3]=at}}
@@ -453,8 +453,7 @@ function drawW(){var all=days(),today=ymd(new Date()),d=all,now=new Date(),nowM=
   return '<button aria-pressed="'+(i===dayIdx)+'" aria-label="'+md(ds)+(n?' 예약 '+n+'건':'')+(e?' 일정 '+e+'개':'')+'" class="'+(i===dayIdx?'on':'')+(n||e?' has':'')+'" onclick="dayIdx='+i+';window._scrolled=0;drawW()">'+W[x.getDay()]+'<small>'+(x.getMonth()+1)+'/'+x.getDate()+'</small><small class="n">'+(n?n+'건':'&nbsp;')+'</small></button>'}).join('');
  var row=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--row'))||26;
  var h='<table class="wk"><caption class="sr">'+room+' 동방 주간 예약표</caption><colgroup><col class="tcol">'+d.map(function(){return '<col>'}).join('')+'</colgroup><tr class="hrow"><th><span class="hint">시각</span></th>'+d.map(function(x){return '<th scope="col" class="'+(ymd(x)===today?'today':'')+'"><span class="dw">'+W[x.getDay()]+'</span> <span class="dd">'+(narrow()?x.getDate():(x.getMonth()+1)+'/'+x.getDate())+'</span></th>'}).join('')+'</tr>';
- var fold=narrow()&&!window._amOpen,t0=fold?HV*60:H0*60;
- if(fold){var amN=d.reduce(function(n,x){var ds=ymd(x);return n+items.filter(function(b){return b.d===ds&&b.room===room&&b.s<HV*60}).length},0);h+='<tr class="amrow"><td colspan="'+(d.length+1)+'"><button class="amopen" onclick="window._amOpen=1;drawW()" aria-expanded="false">09:00~12:00 펼치기'+(amN?' · 오전 예약 '+amN+'건':'')+'</button></td></tr>'}
+ var t0=Math.floor(firstAm()/60)*60;
  for(var t=t0;t<H1*60;t+=30){h+='<tr data-t="'+t+'" class="'+(t%60?'':'hour')+'"><td class="t">'+(t%60?'':(narrow()?String(t/60):hm(t)))+'</td>';
   d.forEach(function(x){var ds=ymd(x),b=items.filter(function(b){return b.d===ds&&b.room===room&&(b.s===t||(b.s<t0&&t===t0&&b.e>t0))})[0],past=ds<today||(ds===today&&t+30<=nowM);
    var nl=(ds===today&&nowM>=t&&nowM<t+30)?'<div class="nowline" style="top:'+Math.round((nowM-t)/30*row)+'px"></div>':'';
@@ -463,14 +462,12 @@ function drawW(){var all=days(),today=ymd(new Date()),d=all,now=new Date(),nowM=
  document.documentElement.style.setProperty('--hdr',$('hdr').offsetHeight+'px');
  var th=g.querySelector('th');if(th)document.documentElement.style.setProperty('--thh',th.offsetHeight+'px');
  sizeGrid();
- var am=d.reduce(function(n,x){var ds=ymd(x);return n+items.filter(function(b){return b.d===ds&&b.room===room&&b.s<HV*60}).length},0),ah=$('amhint');
- ah.hidden=!am;ah.textContent='위로 올리면 오전 예약 '+am+'건';
- if(!window._scrolled){window._scrolled=1;if(!narrow())scrollGrid(HV*60,true)}else g.scrollTop=keep}
+ if(!window._scrolled){window._scrolled=1;g.scrollTop=0}else g.scrollTop=keep}
 function rowOf(t){return $('grid').querySelector('tr[data-t="'+t+'"]')}
 function scrollGrid(t,instant){if(narrow()){var r0=rowOf(t);if(r0){var y=r0.getBoundingClientRect().top+window.scrollY-$('days').offsetHeight;window.scrollTo({top:y,behavior:instant?'auto':'smooth'});if(instant)setTimeout(function(){$('days').classList.remove('hide')},0)}return}
  var g=$('grid'),r=rowOf(t),thh=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--thh'))||36,ev=g.querySelector('tr.evrow');
  if(!r)return;g.scrollTo({top:r.offsetTop-thh-(ev?ev.offsetHeight:0),behavior:instant||matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
-function firstAm(){var all=days(),m=HV*60;all.forEach(function(x){var ds=ymd(x);items.forEach(function(b){if(b.d===ds&&b.room===room&&b.s<m)m=b.s})});return Math.max(H0*60,Math.floor(m/30)*30)}
+function firstAm(){var all=days(),m=HV*60;all.forEach(function(x){var ds=ymd(x);items.forEach(function(b){if(b.d===ds&&b.room===room&&b.s<m)m=b.s})});return Math.max(0,Math.floor(m/30)*30)}
 function sizeGrid(){if(narrow()){$('grid').style.maxHeight='';return}var g=$('grid'),top=g.getBoundingClientRect().top+window.scrollY,avail=window.innerHeight-(top-window.scrollY>0?top-window.scrollY:$('hdr').offsetHeight)-16;g.style.maxHeight=Math.max(360,avail)+'px'}
 (function(){var lastY=window.scrollY;window.addEventListener('scroll',function(){if(!narrow()||view!=='wk')return;var y=window.scrollY,d=$('days'),gt=$('grid').getBoundingClientRect().top+y;
  if(y>lastY+4&&y>gt-60)d.classList.add('hide');else if(y<lastY-4||y<gt-60)d.classList.remove('hide');lastY=y},{passive:true})})();
