@@ -375,6 +375,20 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
 }
 @media (max-width:720px) and (prefers-reduced-motion:reduce){.days{transition:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}button.p:active{transform:none}}
+/* 폰: 주 이동·기간·장전/양산을 한 줄에(조금 작게) */
+@media (max-width:720px){
+ #v-wk .bar{flex-wrap:nowrap;gap:var(--s1)}
+ #v-wk .bar .sp{flex:1 1 0;min-width:0}
+ #v-wk .pager button{min-height:40px}
+ #v-wk .pager button.icon{width:34px}
+ #v-wk .pager .today{padding:0 var(--s2)}
+ #v-wk .jump{min-height:40px;padding:0 var(--s2);font-size:var(--fs-m);min-width:0;flex:0 1 auto;white-space:nowrap}
+ #v-wk .jump #wk{overflow:hidden;text-overflow:ellipsis}
+ #v-wk .seg,#v-wk .pager{flex:none}
+ #v-wk .pager .today{white-space:nowrap}
+ #v-wk .jump .ico{display:none}
+ #v-wk .seg button{min-height:40px;min-width:0;padding:0 var(--s2)}
+}
 </style></head><body>
 <div id="loading" role="status" aria-live="polite">불러오는 중…</div>
 <div id="toast" role="status" aria-live="polite"></div>
