@@ -155,6 +155,7 @@ pre{background:var(--surface);border:1px solid var(--line);border-radius:var(--r
 .dlg textarea{min-height:64px;resize:vertical}
 .two{display:flex;gap:var(--s3)}.two>div{flex:1;min-width:0}
 .err{color:var(--danger);font-size:var(--fs-s);min-height:20px;margin-top:var(--s2);font-weight:600}
+.dlg .err:empty{min-height:0;margin:0}
 .dlg .err:not(:empty){position:sticky;bottom:0;background:var(--surface);padding:var(--s2) 0}
 [aria-invalid=true]{border-color:var(--danger);box-shadow:0 0 0 1px var(--danger)}
 .acts{display:flex;gap:var(--s2);margin-top:var(--s3);flex-wrap:wrap}.acts .sp{flex:1}
@@ -193,7 +194,7 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
 .selwrap{position:relative}
 .selwrap::after{content:'';position:absolute;right:var(--s3);top:50%;width:8px;height:8px;border-right:2px solid var(--text-2);border-bottom:2px solid var(--text-2);transform:translateY(-70%) rotate(45deg);pointer-events:none}
 .dlg .box{border-radius:var(--r-xl);padding:var(--s6);padding-bottom:0}
-.dlg .acts{position:sticky;bottom:0;background:var(--surface);padding:var(--s3) 0 var(--s6);margin-top:var(--s4);border-top:1px solid var(--line-soft)}
+.dlg .acts{position:sticky;bottom:0;background:var(--surface);padding:var(--s3) 0 var(--s6);margin-top:var(--s3);border-top:1px solid var(--line-soft)}
 .dlg .chk{margin-top:var(--s3)}
 /* bookings: one card grammar */
 .bk{border-radius:var(--r-ev)}
@@ -270,6 +271,14 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
  .dlg{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}
  body.kb .dlg .box{max-height:100%;border-radius:0;animation:none}
  body.kb .dlg .box::before{display:none}
+ body.kb .dlg .box{padding-top:0}
+ body.kb .dlg .dhead{display:none}
+ body.kb .dlg .fsum{position:sticky;top:0;z-index:3;background:var(--surface);padding:var(--s3) 0 var(--s2);margin:0}
+ body.kb .durs button{min-height:32px}
+ body.kb #fmore{margin-top:var(--s1)}
+ body.kb #fmore summary{min-height:32px}
+ body.kb .dlg label{margin:var(--s2) 0 var(--s1)}
+ body.kb .dlg .acts{padding:var(--s2) 0;margin-top:var(--s2)}
 
  .wk tr:not(.hour) td.slot{border-top-color:transparent}
  .wk td.t{vertical-align:top;font-size:10px;padding-top:0}
@@ -467,7 +476,6 @@ function sizeGrid(){if(narrow()){$('grid').style.maxHeight='';return}var g=$('gr
  if(y>lastY+4&&y>gt-60)d.classList.add('hide');else if(y<lastY-4||y<gt-60)d.classList.remove('hide');lastY=y},{passive:true})})();
 // 폰 키보드: 실제로 보이는 높이(visualViewport)에 예약 판을 맞추고, 누른 칸을 가운데로
 (function(){var vv=window.visualViewport;if(!vv)return;function f(){var r=document.documentElement.style;r.setProperty('--vvh',vv.height+'px');r.setProperty('--vvt',vv.offsetTop+'px');document.body.classList.toggle('kb',vv.height<window.innerHeight*0.75)}vv.addEventListener('resize',f);vv.addEventListener('scroll',f);f()})();
-document.addEventListener('focusin',function(e){var t=e.target;if(narrow()&&t.closest&&t.closest('.dlg')&&/INPUT|TEXTAREA/.test(t.tagName))setTimeout(function(){t.scrollIntoView({block:'center',behavior:'smooth'})},250)});
 window.addEventListener('resize',function(){clearTimeout(window._rt);window._rt=setTimeout(function(){view==='wk'?drawW():drawM()},150)});
 (function(){for(var t=0;t<24*60;t+=30)$('fs').innerHTML+='<option value="'+t+'">'+hm(t)+'</option>';for(var i=1;i<=24;i++)$('fh').innerHTML+='<option value="'+i*30+'">'+(i/2)+'시간</option>';
  $('ek').innerHTML=KINDS.map(function(k){return '<option>'+k+'</option>'}).join('');
