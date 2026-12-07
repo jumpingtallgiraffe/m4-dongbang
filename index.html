@@ -69,6 +69,8 @@ button:disabled{background:var(--surface-2);color:var(--text-3);border-color:var
 input,select,textarea{min-height:var(--ctl);padding:var(--s2);border:1px solid var(--line-strong);border-radius:var(--r-m);background:var(--surface);color:var(--text)}
 input:hover,select:hover,textarea:hover{border-color:var(--text-3)}
 .title{font-weight:700;font-size:var(--fs-l);font-variant-numeric:tabular-nums}
+.jump{position:relative;display:inline-flex;align-items:center;gap:var(--s1);min-height:var(--ctl);cursor:pointer;padding:0 var(--s3);background:var(--surface-2);border-radius:var(--r-m)}
+.jump input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;opacity:0;cursor:pointer;font-size:16px}
 #mode{min-height:var(--ctl);font-size:var(--fs-s);padding:0 var(--s3);border-radius:var(--r-pill);background:var(--ink-2);color:var(--on-ink);border:0}
 #mode:hover{background:var(--ink-3)}
 #mode.full{background:var(--accent);color:var(--on-accent)}
@@ -86,6 +88,7 @@ input:hover,select:hover,textarea:hover{border-color:var(--text-3)}
 .days button.on{background:var(--ink);color:var(--on-ink)}
 .days button small{display:block;font-size:var(--fs-xs)}
 .legend{display:flex;gap:var(--s4);flex-wrap:wrap;font-size:var(--fs-s);color:var(--text-2);padding:0 var(--s4) var(--s2)}
+.legend .tip{margin-left:auto;color:var(--text-3)}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:var(--r-s);vertical-align:-1px;margin-right:var(--s1)}
 .wrap{padding:0 var(--s4) var(--s3)}
 #grid{overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:var(--r-l);background:var(--surface);margin:0 var(--s4) var(--s3);padding:0}
@@ -150,6 +153,8 @@ pre{background:var(--surface);border:1px solid var(--line);border-radius:var(--r
 .two{display:flex;gap:var(--s3)}.two>div{flex:1;min-width:0}
 .err{color:var(--danger);font-size:var(--fs-s);min-height:20px;margin-top:var(--s2);font-weight:600}
 .dlg .err:empty{min-height:0;margin:0}
+.dlg .acts .err{flex:0 0 100%;margin:0;min-height:0}
+.dlg .box{scroll-padding-bottom:128px}
 .dlg .err:not(:empty){position:sticky;bottom:0;background:var(--surface);padding:var(--s2) 0}
 [aria-invalid=true]{border-color:var(--danger);box-shadow:0 0 0 1px var(--danger)}
 .acts{display:flex;gap:var(--s2);margin-top:var(--s3);flex-wrap:wrap}.acts .sp{flex:1}
@@ -204,6 +209,7 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
 .bk b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .bk.ext{background:var(--surface);color:var(--text);border:1.5px solid var(--ink)}
 .bk.ext:hover{background:var(--surface-2)}
+.bk.lesson{--bkbg:var(--accent)}.bk.ext{--bkbg:var(--surface)}
 .chip{border-radius:var(--r-ev)}
 /* today and the past: quiet, the now-line carries it */
 .wk th.today{background:var(--surface-2);color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
@@ -254,18 +260,42 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
 }
 @media (prefers-reduced-motion:reduce){.dlg .box{animation:none}}
 
+.grab{display:none}
 .fsum{margin:0 0 var(--s1);font-size:var(--fs-l);font-weight:700;font-variant-numeric:tabular-nums}
+.fwho{margin:0 0 var(--s3);font-size:var(--fs-s);color:var(--text-2)}
 #fmore{margin-top:var(--s3)}
 #fmore summary{cursor:pointer;color:var(--text-2);font-size:var(--fs-s);min-height:var(--hit);display:flex;align-items:center;list-style:none}
 #fmore summary::-webkit-details-marker{display:none}
 #fmore summary::after{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 0 3px var(--s2)}
 #fmore[open] summary::after{transform:rotate(-135deg);margin-bottom:-3px}
+#fmore summary{display:inline-flex;min-height:36px;padding:0 var(--s3);border:1px solid var(--line-strong);border-radius:var(--r-pill);color:var(--text)}
 .ghost{position:absolute;left:1px;right:1px;top:1px;border:2px solid var(--accent);border-radius:var(--r-s);background:var(--accent-soft);z-index:3;pointer-events:none}
 @media (max-width:720px){
  .dlg{background:var(--shade-light)}
  .dlg .box{max-height:62vh}
  .dlg .box.tall{max-height:88vh}
+ #dlg .box::before{display:none}
+ #dlg .box:not(.peek){max-height:88vh}
+ #dlg .box{overscroll-behavior:contain}
+ body:not(.kb) #dlg .box.peek{touch-action:none}
+ .grab{display:block;width:100%;height:28px;min-height:0;margin:calc(-1 * var(--s5)) 0 var(--s1);padding:0;background:transparent;border:0;position:relative}
+ .grab::before{content:'';position:absolute;left:50%;top:10px;width:40px;height:4px;margin-left:-20px;border-radius:var(--r-pill);background:var(--line-strong)}
+ .grab::after{content:'';position:absolute;inset:-8px 0}
+ body.kb .grab{display:none}
+ #dlg .box.peek .xtra{display:none}
+ #dlg .xtra{margin-top:var(--s4);padding-top:var(--s2);border-top:1px solid var(--line-soft)}
+ #dlg .xtra #fmore summary{display:none}
+ #dlg .xtra #fmore{margin-top:0}
+ #dlg .fsum{display:flex;align-items:center;gap:var(--s2);cursor:pointer}
+ #dlg .fsum::after{content:'';flex:none;width:7px;height:7px;border-left:2px solid var(--text-3);border-top:2px solid var(--text-3);transform:rotate(45deg);margin-top:4px}
+ #dlg .box:not(.peek) .fsum::after{transform:rotate(225deg);margin-top:-4px}
  .dlg input,.dlg select,.dlg textarea{font-size:16px}
+ .pager button,.seg button,.jump,#side .btns button{min-height:44px}
+ .pager button.icon{width:44px}
+ #side{padding-bottom:88px}
+ .durs button,#fmore summary,.dlg .acts button{min-height:44px}
+ .kinds button{position:relative}
+ .kinds button::after{content:'';position:absolute;inset:-6px 0}
  html,body{overflow-x:clip}
  .dlg{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}
  body.kb .dlg .box{max-height:100%;border-radius:0;animation:none}
@@ -277,6 +307,7 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
  body.kb .dlg .fsum{position:sticky;top:0;z-index:3;background:var(--surface);padding:var(--s3) 0 var(--s2);margin:0}
  body.kb .durs button{min-height:32px}
  body.kb #fmore{margin-top:var(--s1)}
+ body.kb #dlg .fwho{display:none}
  body.kb #fmore summary{min-height:32px}
  body.kb .dlg label{margin:var(--s2) 0 var(--s1)}
  body.kb .dlg .acts{padding:var(--s2) 0;margin-top:var(--s2)}
@@ -328,7 +359,8 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
  .wk th .dd{font-size:13px;font-weight:700}
  :root{--row:20px}
  .bk{left:1px;right:1px;padding:2px 3px;font-size:11px;line-height:1.25;border-radius:var(--r-s)}
- .bk b{font-weight:600;-webkit-line-clamp:4;word-break:keep-all;overflow-wrap:anywhere}
+ .bk b{font-weight:600;display:block;-webkit-line-clamp:unset;word-break:keep-all;overflow-wrap:anywhere}
+ .bk::after{content:'';position:absolute;left:0;right:0;bottom:0;height:14px;background:linear-gradient(transparent,var(--bkbg,var(--ink)) 90%);pointer-events:none}
  .bk small{font-size:10px}
  .bk small .who,.bk small .end{display:none}
  .nowline::before{left:-3px}
@@ -362,13 +394,13 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
   <button class="today" onclick="mvW(0)">오늘</button>
   <button class="icon" onclick="mvW(7)" aria-label="다음 주"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
   </span>
-  <span id="wk" class="title"></span>
+  <label class="title jump"><span id="wk"></span><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg><input type="date" id="wkjump" aria-label="날짜를 골라 그 주로 이동" onclick="try{this.showPicker()}catch(e){}" onchange="if(this.value)goWeek(this.value)"></label>
   <span class="sp"></span>
   <span class="seg" role="group" aria-label="동방 고르기"><button id="r장전" class="on" aria-pressed="true" onclick="setRoom('장전')">장전</button><button id="r양산" aria-pressed="false" onclick="setRoom('양산')">양산</button></span>
   <button class="p barnew" onclick="openNew()">+ 예약</button>
  </div>
  <div class="days" id="days" role="group" aria-label="요일 고르기"></div>
- <div class="legend"><span><i style="background:var(--ink)"></i>합주</span><span><i style="background:var(--accent)"></i>레슨</span><span><i style="background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--ink)"></i>외부 대여</span></div>
+ <div class="legend"><span><i style="background:var(--ink)"></i>합주</span><span><i style="background:var(--accent)"></i>레슨</span><span><i style="background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--ink)"></i>외부 대여</span><span class="tip">빈 칸을 누르면 예약</span></div>
  <div id="grid" tabindex="0" aria-label="시간표 (위아래로 스크롤)"></div>
  <div id="side">
   <div class="btns"><button onclick="hist()">고친 기록 보기</button></div>
@@ -397,21 +429,25 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
 </main>
 
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dt"><div class="box">
+ <button type="button" class="grab" id="fgrab" aria-label="날짜·방·시각 펼치기" aria-expanded="false" onclick="setPeek(!isPeek())"></button>
  <div class="dhead"><h2 id="dt">새 예약</h2><button class="x" onclick="closeDlg('dlg')" aria-label="닫기"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
- <p class="fsum" id="fsum" aria-live="polite"></p>
+ <p class="fsum" id="fsum" aria-live="polite" onclick="if(narrow())setPeek(!isPeek())"></p>
+ <p class="fwho" id="fwho" hidden></p>
+ <div class="lrow"><label for="fn">팀·용도</label><div class="kinds" role="group" aria-label="종류"><button type="button" data-k="band" onclick="setKind(this.dataset.k,1)">합주</button><button type="button" data-k="lesson" onclick="setKind(this.dataset.k,1)">레슨</button><button type="button" data-k="ext" onclick="setKind(this.dataset.k,1)">외부 대여</button></div></div><input id="fn" autocomplete="off" list="names" placeholder="예: 26 A팀 합주, 드럼 레슨" oninput="if(!kindHand)setKind(guessKind(this.value))">
+ <datalist id="names"></datalist>
+ <label for="fw">내 이름 <span>마지막으로 고친 사람으로 남아요</span></label><input id="fw" autocomplete="name">
+ <div class="xtra">
  <div class="durs" role="group" aria-label="길이"><button type="button" data-m="60">1시간</button><button type="button" data-m="90">1시간 30분</button><button type="button" data-m="120">2시간</button><button type="button" data-m="180">3시간</button></div>
  <details id="fmore"><summary>날짜·방·시각 바꾸기</summary>
   <label for="fd">날짜</label><input type="date" id="fd" onchange="syncDur()">
   <label for="fr">방</label><div class="selwrap"><select id="fr" onchange="syncDur()"><option>장전</option><option>양산</option></select></div>
   <div class="two"><div><label for="fs">시작</label><div class="selwrap"><select id="fs" onchange="syncDur()"></select></div></div><div><label for="fh">몇 시간</label><div class="selwrap"><select id="fh" onchange="syncDur()"></select></div></div></div>
  </details>
- <div class="lrow"><label for="fn">팀·용도</label><div class="kinds" role="group" aria-label="종류"><button type="button" data-k="band" onclick="setKind(this.dataset.k,1)">합주</button><button type="button" data-k="lesson" onclick="setKind(this.dataset.k,1)">레슨</button><button type="button" data-k="ext" onclick="setKind(this.dataset.k,1)">외부 대여</button></div></div><input id="fn" autocomplete="off" list="names" placeholder="예: 26 A팀 합주, 드럼 레슨" oninput="if(!kindHand)setKind(guessKind(this.value))">
- <datalist id="names"></datalist>
- <label for="fw">최종 수정자 이름 <span>마지막으로 고친 사람으로 남아요</span></label><input id="fw" autocomplete="name">
  <button type="button" id="bcopy" class="linkish" onclick="copyAsNew()">이 예약을 다른 날로 복사</button>
+ </div>
  <div id="fewrap" hidden><label for="fe">내 이름 <span>고치거나 지운 사람으로 기록에 남아요</span></label><input id="fe" autocomplete="name"></div>
- <div class="err" id="ferr" role="alert"></div>
  <div class="acts">
+  <div class="err" id="ferr" role="alert"></div>
   <button class="p" id="bsave" onclick="save()">저장</button><button onclick="closeDlg('dlg')">닫기</button>
   <span class="sp"></span>
   <button id="bdel" class="del" onclick="del()">지우기</button>
@@ -426,9 +462,9 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
  <div class="two tline"><div><label for="etime">시각</label><div class="selwrap"><select id="etime"></select></div></div><div><label class="chk"><input type="checkbox" id="eall" onchange="etime.disabled=this.checked">하루 종일</label></div></div>
  <label for="eplace">장소</label><input id="eplace" autocomplete="off">
  <label for="ememo">메모</label><textarea id="ememo" placeholder="준비물·연락 등"></textarea>
- <label for="ewho">최종 수정자 이름 <span>마지막으로 고친 사람으로 남아요</span></label><input id="ewho" autocomplete="name">
- <div class="err" id="eerr" role="alert"></div>
+ <label for="ewho">내 이름 <span>마지막으로 고친 사람으로 남아요</span></label><input id="ewho" autocomplete="name">
  <div class="acts">
+  <div class="err" id="eerr" role="alert"></div>
   <button class="p" id="esave" onclick="saveEv()">저장</button><button onclick="closeDlg('edlg')">닫기</button>
   <span class="sp"></span>
   <button id="edel" class="del" onclick="delEv()">지우기</button>
@@ -481,7 +517,7 @@ function kind(b){var k=b&&b.kind||guessKind(b&&b.name||'');return k==='band'?'':
 var curKind='band',kindHand=0;function setKind(k,hand){curKind=k;if(hand)kindHand=1;document.querySelectorAll('.kinds button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.k===k)})}
 function evOn(ds,list){return (list||evs).filter(function(e){return e.d<=ds&&e.d2>=ds}).sort(function(a,b){return (a.time||'').localeCompare(b.time||'')})}
 function drawW(){var all=days(),today=ymd(new Date()),d=all,now=new Date(),nowM=now.getHours()*60+now.getMinutes();
- $('wk').textContent=(all[0].getMonth()+1)+'/'+all[0].getDate()+' ~ '+(all[6].getMonth()+1)+'/'+all[6].getDate();
+ $('wk').textContent=(all[0].getMonth()+1)+'/'+all[0].getDate()+' ~ '+(all[6].getMonth()+1)+'/'+all[6].getDate();$('wkjump').value=ymd(all[0]);
  $('days').innerHTML=all.map(function(x,i){var ds=ymd(x),n=items.filter(function(b){return b.d===ds&&b.room===room}).length,e=evOn(ds).length;
   return '<button aria-pressed="'+(i===dayIdx)+'" aria-label="'+md(ds)+(n?' 예약 '+n+'건':'')+(e?' 일정 '+e+'개':'')+'" class="'+(i===dayIdx?'on':'')+(n||e?' has':'')+'" onclick="dayIdx='+i+';window._scrolled=0;drawW()">'+W[x.getDay()]+'<small>'+(x.getMonth()+1)+'/'+x.getDate()+'</small><small class="n">'+(n?n+'건':'&nbsp;')+'</small></button>'}).join('');
  var row=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--row'))||26;
@@ -505,7 +541,15 @@ function sizeGrid(){if(narrow()){$('grid').style.maxHeight='';return}var g=$('gr
 (function(){var lastY=window.scrollY;window.addEventListener('scroll',function(){if(!narrow()||view!=='wk')return;var y=window.scrollY,d=$('days'),gt=$('grid').getBoundingClientRect().top+y;
  if(y>lastY+4&&y>gt-60)d.classList.add('hide');else if(y<lastY-4||y<gt-60)d.classList.remove('hide');lastY=y},{passive:true})})();
 // 폰에서 이름 칸을 누르면(=키보드가 올라옴) 날짜·방·시각 칸은 접는다. 고른 값은 맨 위 요약 줄에 고정돼 보인다.
-document.addEventListener('focusin',function(e){if(narrow()&&/^(fn|fw|fe)$/.test(e.target.id))$('fmore').open=false});
+document.addEventListener('focusin',function(e){if(narrow()&&/^(fn|fw|fe)$/.test(e.target.id))setPeek(true)});
+// 폰 예약 판: 처음엔 팀·용도와 이름만(peek). 쓸어올리거나 손잡이·요약 줄을 누르면 날짜·방·시각·길이가 펼쳐진다.
+function isPeek(){return !$('fmore').open}
+function peekSync(){var p=isPeek();$('dlg').querySelector('.box').classList.toggle('peek',p);$('fgrab').setAttribute('aria-expanded',!p);$('fgrab').setAttribute('aria-label',p?'날짜·방·시각 펼치기':'날짜·방·시각 접기')}
+function setPeek(p){$('fmore').open=!p;peekSync()}
+$('fmore').addEventListener('toggle',peekSync);
+(function(){var bx=$('dlg').querySelector('.box'),y0=null,st=0;bx.addEventListener('touchstart',function(e){y0=e.touches[0].clientY;st=bx.scrollTop},{passive:true});
+ bx.addEventListener('touchend',function(e){if(y0==null)return;var dy=e.changedTouches[0].clientY-y0,pk=isPeek();y0=null;if(!narrow()||document.body.classList.contains('kb'))return;
+  if(dy<-40&&pk)setPeek(false);else if(dy>40&&!pk&&st<=0){setPeek(true);bx.scrollTop=0}else if(dy>60&&pk&&(editId||!$('fn').value.trim()))closeDlg('dlg')},{passive:true})})();
 // 폰 키보드: 실제로 보이는 높이(visualViewport)에 예약 판을 맞추고, 누른 칸을 가운데로
 (function(){var vv=window.visualViewport;if(!vv)return;function f(){var r=document.documentElement.style;r.setProperty('--vvh',vv.height+'px');r.setProperty('--vvt',vv.offsetTop+'px');document.body.classList.toggle('kb',vv.height<window.innerHeight*0.75)}vv.addEventListener('resize',f);vv.addEventListener('scroll',f);f()})();
 window.addEventListener('resize',function(){clearTimeout(window._rt);window._rt=setTimeout(function(){view==='wk'?drawW():drawM()},150)});
@@ -525,14 +569,14 @@ function pickSlot(){var all=days(),n=new Date(),today=ymd(n),nowM=n.getHours()*6
   for(var t=(ds===today?Math.max(HV*60,Math.ceil(nowM/30)*30):HV*60);t+60<=24*60;t+=30){var e=Math.min(t+120,24*60);
    if(!items.some(function(b){return b.d===ds&&b.room===room&&b.s<e&&t<b.e}))return {ds:ds,t:t}}}
  return {ds:ymd(all[i0]),t:18*60}}
-function openNew(ds,t){if(!need())return;var btn=!ds&&t==null;if(btn){var p=pickSlot();ds=p.ds;t=p.t}$('fmore').open=btn;if(ds&&t!=null){var n=new Date();if(ds<ymd(n)||(ds===ymd(n)&&t+30<=n.getHours()*60+n.getMinutes()))toast('지난 시간이에요. 기록용이면 그대로 저장하세요')}editId=null;$('dt').textContent='새 예약';var s=t!=null?t:18*60;fill({d:ds||ymd(days()[narrow()?dayIdx:0]),room:room,s:s,e:Math.min(s+120,24*60)});show('dlg',false);if(!btn)$('fn').focus()}
-function openEdit(id){$('fmore').open=false;var pool=items.concat(mItems||[]);if(!full){var b=pool.filter(function(x){return x.id===id})[0];toast(b.name+' '+hm(b.s)+'~'+hm(b.e));return}var b=pool.filter(function(x){return x.id===id})[0];if(!b)return;editId=id;$('dt').textContent='예약 고치기';fill(b);show('dlg',true);if(!narrow())$('fn').focus()}
-function copyAsNew(){editId=null;$('fmore').open=true;$('dt').textContent='새 예약 (복사)';$('fd').value='';$('fw').value=me()||$('fw').value;show('dlg',false);$('ferr').textContent='날짜를 고르고 저장하세요';$('fd').focus()}
+function openNew(ds,t){if(!need())return;var btn=!ds&&t==null;if(btn){var p=pickSlot();ds=p.ds;t=p.t}$('fmore').open=btn;if(ds&&t!=null){var n=new Date();if(ds<ymd(n)||(ds===ymd(n)&&t+30<=n.getHours()*60+n.getMinutes()))toast('지난 시간이에요. 기록용이면 그대로 저장하세요')}editId=null;$('fwho').hidden=true;$('dt').textContent='새 예약';var s=t!=null?t:18*60;fill({d:ds||ymd(days()[narrow()?dayIdx:0]),room:room,s:s,e:Math.min(s+120,24*60)});show('dlg',false);if(!btn&&!narrow())$('fn').focus()}
+function openEdit(id){$('fmore').open=false;var pool=items.concat(mItems||[]);if(!full){var b=pool.filter(function(x){return x.id===id})[0];toast(b.name+' '+hm(b.s)+'~'+hm(b.e));return}var b=pool.filter(function(x){return x.id===id})[0];if(!b)return;editId=id;$('dt').textContent='예약 고치기';fill(b);var w=whoS(b.who);$('fwho').textContent=w?'마지막 수정: '+w:'';$('fwho').hidden=!w;show('dlg',true);if(!narrow())$('fn').focus()}
+function copyAsNew(){editId=null;$('fwho').hidden=true;$('fmore').open=true;$('dt').textContent='새 예약 (복사)';$('fd').value='';$('fw').value=me()||$('fw').value;show('dlg',false);$('ferr').textContent='날짜를 고르고 저장하세요';$('fd').focus()}
 function setInert(on){['hdr','v-wk','v-mo'].forEach(function(i){$(i).inert=on});document.querySelector('nav.tabs').inert=on;document.body.classList.toggle('modal',on)}
 function clearInv(){document.querySelectorAll('[aria-invalid]').forEach(function(x){x.removeAttribute('aria-invalid')});['bdel','edel'].forEach(function(i){var b=$(i);b.classList.remove('arm');b.textContent='지우기'})}
-function bad(eid,inp,msg){var E=$(eid);clearInv();E.textContent=msg;if(inp){$(inp).setAttribute('aria-invalid','true');$(inp).setAttribute('aria-describedby',eid);$(inp).focus()}E.scrollIntoView({block:'nearest'})}
-function show(id,edit){lastFocus=document.activeElement;clearInv();setInert(true);if(id==='dlg'){$('bcopy').hidden=$('bdel').hidden=!edit;$('fewrap').hidden=true}else{$('edel').hidden=!edit}$(id).querySelector('.box').classList.toggle('tall',!!edit);$(id).style.display='flex';if(id==='dlg'){syncDur();if(narrow()){var gb=document.querySelector('.ghost');if(gb){var r=gb.getBoundingClientRect(),lim=window.innerHeight*0.32;if(r.top>lim)window.scrollBy(0,r.top-lim)}}}}
-function closeDlg(id){$(id).style.display='none';document.querySelectorAll('.ghost').forEach(function(g){g.remove()});setInert(false);clearInv();if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+function bad(eid,inp,msg){var E=$(eid);clearInv();E.textContent=msg;if(inp){$(inp).setAttribute('aria-invalid','true');$(inp).setAttribute('aria-describedby',eid);$(inp).focus();$(inp).scrollIntoView({block:'nearest'})}}
+function show(id,edit){lastFocus=document.activeElement;clearInv();setInert(true);if(id==='dlg'){$('bcopy').hidden=$('bdel').hidden=!edit;$('fewrap').hidden=true}else{$('edel').hidden=!edit}$(id).querySelector('.box').classList.toggle('tall',!!edit);$(id).style.display='flex';if(id==='dlg'){peekSync();syncDur();if(narrow()){document.body.style.paddingBottom=$('dlg').querySelector('.box').offsetHeight+'px';var gb=document.querySelector('.ghost');if(gb){var r=gb.getBoundingClientRect(),lim=window.innerHeight*0.32;if(r.top>lim)window.scrollBy(0,r.top-lim)}}}}
+function closeDlg(id){$(id).style.display='none';document.body.style.paddingBottom='';document.querySelectorAll('.ghost').forEach(function(g){g.remove()});setInert(false);clearInv();if(lastFocus&&lastFocus.focus)lastFocus.focus()}
 document.addEventListener('keydown',function(e){if(e.key==='Escape')['dlg','edlg'].forEach(function(i){if($(i).style.display==='flex')closeDlg(i)})});
 ['dlg','edlg'].forEach(function(i){$(i).addEventListener('click',function(e){if(e.target===$(i))closeDlg(i)})});
 function form(){return{d:$('fd').value,room:$('fr').value,s:+$('fs').value,e:+$('fs').value+ +$('fh').value,name:$('fn').value.trim(),who:$('fw').value.trim(),editor:$('fw').value.trim(),kind:curKind}}
@@ -541,10 +585,11 @@ function save(){if(busy)return;var b=form();
  if(!b.d)return bad('ferr','fd','날짜를 골라 주세요');
  if(b.e>24*60)return bad('ferr','fh','자정을 넘길 수 없어요. 시간을 줄여 주세요');
  if(!b.name)return bad('ferr','fn','팀·용도를 적어 주세요');
- if(!b.who)return bad('ferr','fw','최종 수정자 이름을 적어 주세요');
+ if(!b.who)return bad('ferr','fw','내 이름을 적어 주세요');
  
  localStorage.setItem('mepo_me',b.who);
- editId?api('update',[editId,b,pw()],done('dlg','고쳤어요')):api('add',[b,pw()],done('dlg','예약했어요. 카톡에도 올려 주세요'))}
+ var cb=done('dlg',editId?'고쳤어요':'예약했어요'),after=function(r){if(r.ok&&view==='wk')follow(b);cb(r)};editId?api('update',[editId,b,pw()],after):api('add',[b,pw()],after)}
+function follow(b){var d=days(),x=pd(b.d);if(b.room!==room)setRoom(b.room);if(b.d<ymd(d[0])||b.d>ymd(d[6])){base=monday(x);dayIdx=(x.getDay()+6)%7;window._scrolled=0}}
 function arm(id){var b=$(id);if(b.classList.contains('arm'))return true;b.classList.add('arm');b.textContent='정말 지우기';return false}
 function del(){if(busy)return;var e=$('fw').value.trim();if(!e)return bad('ferr','fw','지우는 사람 이름을 적어 주세요');localStorage.setItem('mepo_me',e);
  if(arm('bdel'))api('remove',[editId,e,pw()],done('dlg','지웠어요 (기록에 남음)'))}
