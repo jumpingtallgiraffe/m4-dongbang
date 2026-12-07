@@ -7,6 +7,8 @@
 /* Hallmark · v2.0.0 · redesign: polish · shape: app screen · theme: brand (Medical IV — ink, cream wordmark, one pink signal) · signature: the week ledger of the room, booked blocks on a half-hour grid · deal: manual */
 /* critique: an Operate tool; the brand lives in the ink bar, the cream wordmark and one pink for the action and today — the page itself stays a neutral ground so the bookings read first */
 /* waive 39b: .bk and .chip are calendar entries sized by their duration on the half-hour grid, not controls; the whole cell stays a 44px+ target via .slotbtn */
+/* waive 56: the sticky top:0 items live in different scroll containers (grid header row, and the open dialog box when the phone keyboard is up), never stacked on one scrollport */
+/* waive 49a: booking blocks wrap by design; their height is the booking length, the label is the team name */
 :root{
  /* colour */
  --ink:#111111;--ink-2:#2A2A2A;--ink-3:#3A3A3A;
@@ -122,7 +124,9 @@ body.modal{overflow:hidden}
 .ev .body{flex:1;min-width:0}
 .ev .body b{display:block}
 .ev .body small{color:var(--text-2);display:block;font-size:var(--fs-s)}
-.ev button{min-height:var(--hit);padding:0 var(--s3);font-size:var(--fs-s)}
+.evb{width:100%;text-align:left;background:transparent;border:0;border-top:1px solid var(--line-soft);border-radius:0;min-height:var(--hit);padding:var(--s2) var(--s1);cursor:pointer;font-weight:400}
+.evb:hover{background:var(--surface-2)}
+.evb .body b{font-weight:600}
 .empty{color:var(--text-2);font-size:var(--fs-s);padding:var(--s2) 0}
 #side{padding:var(--s1) var(--s4) var(--s8);display:flex;flex-direction:column;gap:var(--s2)}
 #side .btns{display:flex;gap:var(--s2);flex-wrap:wrap}
@@ -183,7 +187,7 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
 .dlg .chk input[type=checkbox]{width:20px;height:20px;min-height:0;margin:0;padding:0;accent-color:var(--accent);flex:none}
 .dlg .tline{align-items:flex-end}
 .dlg input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left;height:var(--hit);line-height:calc(var(--hit) - 2px)}
-.dlg input[type=time]:disabled{opacity:.45}
+.dlg input[type=time]:disabled{background:var(--surface-2);color:var(--text-3);border-color:var(--line-soft);cursor:not-allowed}
 /* bookings: one card grammar */
 .bk{border-radius:var(--r-ev)}
 .bk b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -286,8 +290,10 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
 .mon .c.sun .dn{color:var(--sun)}
 .mon .c.sel .dn{background:var(--accent-soft)}
 .mon .c.today .dn{background:var(--accent);color:var(--on-accent)}
-.mon .ev2{position:relative;z-index:1;pointer-events:none;margin:0 3px;padding:0 var(--s1);border-radius:4px;font-size:12px;line-height:var(--lane);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mon .ev2{position:relative;z-index:1;cursor:pointer;margin:0 3px;padding:0 var(--s1);border-radius:4px;font-size:12px;line-height:var(--lane);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .mon .ev2.bar{color:var(--on-accent);font-weight:600}
+.mon .ev2.bar:hover{filter:brightness(1.12)}
+.mon .ev2.dot:hover{background:var(--surface-2)}
 .mon .ev2.cl{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0}
 .mon .ev2.cr{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
 .mon .ev2.dot{color:var(--text)}
@@ -296,7 +302,7 @@ button.del.arm{background:var(--danger);color:var(--on-accent);border-color:var(
 .mon .more{position:relative;z-index:1;pointer-events:none;font-size:11px;color:var(--text-2);padding:0 var(--s1);line-height:var(--lane)}
 @media (max-width:720px){
  .mon .mw{--lane:16px;grid-template-rows:28px repeat(4,var(--lane)) 1fr;min-height:92px;row-gap:1px}
- .mon .ev2{font-size:10px;margin:0 1px;padding:0 2px;border-radius:3px}
+ .mon .ev2{font-size:10px;margin:0 1px;padding:0 2px;border-radius:3px;pointer-events:none}
  .mon .more{font-size:10px}
 }
 /* phones: the whole week at once */
@@ -497,7 +503,7 @@ function fill(b){$('fd').value=b.d;$('fr').value=b.room;$('fs').value=b.s;$('fh'
  var seen={};$('names').innerHTML=items.map(function(x){return x.name}).filter(function(n){if(seen[n])return false;return seen[n]=1}).map(function(n){return '<option value="'+esc(n)+'">'}).join('')}
 var lastFocus=null;
 function openNew(ds,t){if(!need())return;$('fmore').open=!(ds&&t!=null);if(ds&&t!=null){var n=new Date();if(ds<ymd(n)||(ds===ymd(n)&&t+30<=n.getHours()*60+n.getMinutes()))toast('지난 시간이에요. 기록용이면 그대로 저장하세요')}editId=null;$('dt').textContent='새 예약';var s=t!=null?t:18*60;fill({d:ds||ymd(days()[narrow()?dayIdx:0]),room:room,s:s,e:Math.min(s+120,24*60)});show('dlg',false);$('fn').focus()}
-function openEdit(id){$('fmore').open=false;if(!full){var b=items.filter(function(x){return x.id===id})[0];toast(b.name+' '+hm(b.s)+'~'+hm(b.e));return}var b=items.filter(function(x){return x.id===id})[0];editId=id;$('dt').textContent='예약 고치기';fill(b);show('dlg',true);$('fn').focus()}
+function openEdit(id){$('fmore').open=false;var pool=items.concat(mItems||[]);if(!full){var b=pool.filter(function(x){return x.id===id})[0];toast(b.name+' '+hm(b.s)+'~'+hm(b.e));return}var b=pool.filter(function(x){return x.id===id})[0];if(!b)return;editId=id;$('dt').textContent='예약 고치기';fill(b);show('dlg',true);if(!narrow())$('fn').focus()}
 function copyAsNew(){editId=null;$('fmore').open=true;$('dt').textContent='새 예약 (복사)';$('fd').value='';$('fw').value=me()||$('fw').value;show('dlg',false);$('ferr').textContent='날짜를 고르고 저장하세요';$('fd').focus()}
 function setInert(on){['hdr','v-wk','v-mo'].forEach(function(i){$(i).inert=on});document.querySelector('nav.tabs').inert=on;document.body.classList.toggle('modal',on)}
 function clearInv(){document.querySelectorAll('[aria-invalid]').forEach(function(x){x.removeAttribute('aria-invalid')});['bdel','edel'].forEach(function(i){var b=$(i);b.classList.remove('arm');b.textContent='지우기'})}
@@ -542,23 +548,23 @@ function drawM(){var r=mRange(),today=ymd(new Date()),nar=narrow(),LN=3,h='<div 
   for(var i=0;i<7;i++){var d=addD(ws,i),ds=ymd(d),n=evOn(ds,mEvs).length;
    h+='<button class="c'+(d.getMonth()!==mbase.getMonth()?' out':'')+(d.getDay()===0?' sun':'')+(ds===today?' today':'')+(ds===sel?' sel':'')+'" style="grid-column:'+(i+1)+'" onclick="sel=\''+ds+'\';drawM()" aria-label="'+md(ds)+(n?' 일정 '+n+'개':'')+'"><span class="dn">'+d.getDate()+'</span></button>'}
   placed.forEach(function(p){var e=p.e,bar=nar||!e.time||e.d!==e.d2;
-   h+='<span class="ev2 '+(bar?'bar':'dot')+(e.d<a?' cl':'')+(e.d2>b?' cr':'')+'" aria-hidden="true" style="grid-column:'+(p.s0+1)+'/'+(p.s1+2)+';grid-row:'+(p.k+2)+';'+(bar?'background:':'--c:')+kc(e.kind)+'">'+(bar?'':'<i></i>')+(e.time&&!bar?'<em>'+e.time+'</em> ':'')+esc(e.title)+'</span>'});
+   h+='<span class="ev2 '+(bar?'bar':'dot')+(e.d<a?' cl':'')+(e.d2>b?' cr':'')+'" aria-hidden="true" onclick="event.stopPropagation();openEvView(\''+e.id+'\')" style="grid-column:'+(p.s0+1)+'/'+(p.s1+2)+';grid-row:'+(p.k+2)+';'+(bar?'background:':'--c:')+kc(e.kind)+'">'+(bar?'':'<i></i>')+(e.time&&!bar?'<em>'+e.time+'</em> ':'')+esc(e.title)+'</span>'});
   hid.forEach(function(n,i){if(n)h+='<span class="more" aria-hidden="true" style="grid-column:'+(i+1)+';grid-row:'+(LN+2)+'">+'+n+'</span>'});
   h+='</div>'}
  $('mon').innerHTML=h;drawDay();drawUp()}
-function evLine(e,withDate){return '<div class="ev"><span class="tag" style="background:'+kc(e.kind)+'">'+esc(e.kind)+'</span><div class="body"><b>'+esc(e.title)+'</b><small>'+(withDate?md(e.d)+(e.d2!==e.d?' ~ '+md(e.d2):'')+' · ':(e.d2!==e.d?md(e.d)+' ~ '+md(e.d2)+' · ':''))+(e.time||'종일')+(e.place?' · '+esc(e.place):'')+'</small>'+(e.memo?'<small>'+esc(e.memo)+'</small>':'')+(e.who?'<small>올린 사람: '+esc(e.who)+'</small>':'')+'</div>'+(full?'<button onclick="openEvEdit(\''+e.id+'\')">고치기</button>':'')+'</div>'}
+function evLine(e,withDate){return '<button type="button" class="ev evb" onclick="openEvView(\''+e.id+'\')"><span class="tag" style="background:'+kc(e.kind)+'">'+esc(e.kind)+'</span><span class="body"><b>'+esc(e.title)+'</b><small>'+(withDate?md(e.d)+(e.d2!==e.d?' ~ '+md(e.d2):'')+' · ':(e.d2!==e.d?md(e.d)+' ~ '+md(e.d2)+' · ':''))+(e.time||'종일')+(e.place?' · '+esc(e.place):'')+'</small>'+(e.memo?'<small>'+esc(e.memo)+'</small>':'')+(e.who?'<small>올린 사람: '+esc(e.who)+'</small>':'')+'</span></button>'}
 function drawDay(){var es=evOn(sel,mEvs),bs=mItems.filter(function(b){return b.d===sel}).sort(function(a,b){return a.room.localeCompare(b.room)||a.s-b.s});
  var h='<h3>'+md(sel)+'</h3>'+(es.length?es.map(function(e){return evLine(e,false)}).join(''):'<div class="empty">이 날 동아리 일정 없음</div>');
- h+='<h3 style="margin-top:14px">동방 예약</h3>'+(bs.length?bs.map(function(b){return '<div class="ev"><span class="tag" style="background:'+(kind(b.name)==='lesson'?'var(--accent)':kind(b.name)==='ext'?'var(--k-ext)':'var(--ink)')+'">'+b.room+'</span><div class="body"><b>'+esc(b.name)+'</b><small>'+hm(b.s)+'~'+hm(b.e)+(b.who?' · '+esc(whoS(b.who)):'')+'</small></div></div>'}).join(''):'<div class="empty">비어 있음</div>');
+ h+='<h3 style="margin-top:14px">동방 예약</h3>'+(bs.length?bs.map(function(b){return '<button type="button" class="ev evb" onclick="openEdit(\''+b.id+'\')"><span class="tag" style="background:'+(kind(b.name)==='lesson'?'var(--accent)':kind(b.name)==='ext'?'var(--k-ext)':'var(--ink)')+'">'+b.room+'</span><span class="body"><b>'+esc(b.name)+'</b><small>'+hm(b.s)+'~'+hm(b.e)+(b.who?' · '+esc(whoS(b.who)):'')+'</small></span></button>'}).join(''):'<div class="empty">비어 있음</div>');
  h+='<div class="acts"><button onclick="goWeek(\''+sel+'\')">이 날 동방 표 보기</button>'+(full?'<button class="p" onclick="openEv(\''+sel+'\')">+ 이 날 일정</button>':'')+'</div>';
  $('dayp').innerHTML=h}
 function drawUp(){$('upc').innerHTML='<h3>다가오는 일정 (90일)</h3>'+(upEvs.length?upEvs.slice().sort(function(a,b){return a.d.localeCompare(b.d)||(a.time||'').localeCompare(b.time||'')}).slice(0,12).map(function(e){return evLine(e,true)}).join(''):'<div class="empty">등록된 일정이 없어요'+(full?' — 위의 "+ 일정"으로 넣어 주세요':'')+'</div>')}
 function goWeek(ds){var d=pd(ds);base=monday(d);dayIdx=(d.getDay()+6)%7;window._scrolled=0;setView('wk')}
 function allEv(){return mEvs.concat(evs,upEvs)}
 function openEvView(id){var e=allEv().filter(function(x){return x.id===id})[0];if(!e)return;if(full)return openEvEdit(id);toast(e.title+' · '+md(e.d)+' '+(e.time||'종일')+(e.place?' · '+e.place:''))}
-function efill(e){$('ek').value=e.kind||'공연';$('etitle').value=e.title||'';$('ed').value=e.d||'';$('ed2').value=e.d2&&e.d2!==e.d?e.d2:'';$('eall').checked=!e.time;$('etime').disabled=!e.time;$('etime').value=e.time||'19:00';$('eplace').value=e.place||'';$('ememo').value=e.memo||'';$('ewho').value=me();$('eerr').textContent=''}
-function openEv(ds){if(!need())return;evId=null;$('et').textContent='새 일정';efill({d:ds||sel,kind:'공연'});show('edlg',false);$('etitle').focus()}
-function openEvEdit(id){if(!need())return;var e=allEv().filter(function(x){return x.id===id})[0];evId=id;$('et').textContent='일정 고치기';efill(e);show('edlg',true);$('etitle').focus()}
+function efill(e){$('ek').value=e.kind||'기타';$('etitle').value=e.title||'';$('ed').value=e.d||'';$('ed2').value=e.d2&&e.d2!==e.d?e.d2:'';$('eall').checked=!e.time;$('etime').disabled=!e.time;$('etime').value=e.time||'19:00';$('eplace').value=e.place||'';$('ememo').value=e.memo||'';$('ewho').value=me();$('eerr').textContent=''}
+function openEv(ds){if(!need())return;evId=null;$('et').textContent='새 일정';efill({d:ds||sel,kind:'기타'});show('edlg',false);$('etitle').focus()}
+function openEvEdit(id){if(!need())return;var e=allEv().filter(function(x){return x.id===id})[0];evId=id;$('et').textContent='일정 고치기';efill(e);show('edlg',true);if(!narrow())$('etitle').focus()}
 function saveEv(){if(busy)return;var e={kind:$('ek').value,title:$('etitle').value.trim(),d:$('ed').value,d2:$('ed2').value||$('ed').value,time:$('eall').checked?'':$('etime').value,place:$('eplace').value.trim(),memo:$('ememo').value.trim(),who:$('ewho').value.trim()};
  if(!e.title)return bad('eerr','etitle','제목을 적어 주세요');
  if(!e.d)return bad('eerr','ed','시작 날짜를 골라 주세요');
