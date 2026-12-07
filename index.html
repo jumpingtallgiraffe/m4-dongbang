@@ -426,7 +426,8 @@ var api=window.fbReady?function(fn,args,cb){spin(1);var a=args.slice();
  req.then(function(r){if(!r.ok)throw new Error('서버 응답 '+r.status);return r.json()}).then(function(x){spin(-1);cb(x)}).catch(function(e){spin(-1);toast('연결이 안 돼요. 잠시 뒤 다시 해 주세요 ('+e.message+')')})}
  :(typeof google!=='undefined'&&google.script)?function(fn,args,cb){spin(1);var r=google.script.run.withSuccessHandler(function(x){spin(-1);cb(x)}).withFailureHandler(function(e){spin(-1);toast('오류: '+e.message)});r[fn].apply(r,args)}:function(fn,a,cb){spin(1);window.MOCK(fn,a,function(x){spin(-1);cb(x)})};
 function $(i){return document.getElementById(i)}
-function spin(n){busy+=n;$('loading').style.display=busy>0?'block':'none';$('bsave').disabled=$('esave').disabled=busy>0}
+/* '불러오는 중'은 1.5초 넘게 걸릴 때만(인터넷이 느릴 때) 띄운다 */
+var spinT=null;function spin(n){busy+=n;clearTimeout(spinT);if(busy>0)spinT=setTimeout(function(){if(busy>0)$('loading').style.display='block'},1500);else $('loading').style.display='none';$('bsave').disabled=$('esave').disabled=busy>0}
 function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(function(){t.style.display='none'},4000)}
 function monday(d){d=new Date(d.getFullYear(),d.getMonth(),d.getDate());d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
 function ymd(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
