@@ -4,7 +4,7 @@
 //           events/{id}, log/{자동}, meta/rev(바뀔 때마다 숫자 +1 → 다른 사람 화면이 알아서 새로고침)
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 // lite 판: 계속 열어 두는 연결(WebChannel) 없이 보통 요청·응답(fetch)만 쓴다.
-// 12-08 카톡 안 브라우저(아이폰)에서 저장은 되는데 응답이 안 와 '불러오는 중'이 안 끝나던 문제 때문에 바꿈.
+// 12-08 아이폰 사파리에서 저장은 되는데 응답이 안 와 '불러오는 중'이 안 끝나던 문제 때문에 바꿈(원인 추정, 실제 폰 확인은 시윤 님).
 import {
   getFirestore, doc, collection, getDoc, getDocs, query, where, orderBy, limit,
   runTransaction, serverTimestamp, increment
