@@ -563,6 +563,20 @@ function isPeek(){return !$('fmore').open}
 function peekSync(){var p=isPeek();$('dlg').querySelector('.box').classList.toggle('peek',p);$('fgrab').setAttribute('aria-expanded',!p);$('fgrab').setAttribute('aria-label',p?'날짜·방·시각 펼치기':'날짜·방·시각 접기')}
 function setPeek(p){$('fmore').open=!p;peekSync()}
 $('fmore').addEventListener('toggle',peekSync);
+/* 좌우로 쓸어 넘기기(폰): 시간표는 주, 동아리 일정 달력은 달.
+   - 가로로 확실히(세로의 1.5배 넘게) 움직일 때만 넘김 → 위아래 스크롤과 안 섞임
+   - 손가락을 따라 살짝 끌려오고, 60px 넘게 쓸어야 넘어감(아니면 제자리로)
+   - 판(예약·일정)이 열려 있거나 두 손가락이면 무시, 화면 가장자리 20px 안에서 시작하면 아이폰 '뒤로 가기'에 양보 */
+function swipeNav(el,go){var x0=null,y0=0,lock=0,dx=0,rm=matchMedia('(prefers-reduced-motion:reduce)');
+ function reset(){el.style.transition='transform .18s ease-out';el.style.transform=''}
+ el.addEventListener('touchstart',function(e){var t=e.touches[0];x0=null;if(e.touches.length!==1||document.body.classList.contains('modal')||t.clientX<20||t.clientX>innerWidth-20)return;x0=t.clientX;y0=t.clientY;lock=0;dx=0},{passive:true});
+ el.addEventListener('touchmove',function(e){if(x0==null)return;var t=e.touches[0],mx=t.clientX-x0,my=t.clientY-y0;
+  if(!lock&&(Math.abs(mx)>10||Math.abs(my)>10))lock=Math.abs(mx)>Math.abs(my)*1.5?1:2;
+  if(lock===1){e.preventDefault();dx=mx;el.style.transition='none';if(!rm.matches)el.style.transform='translateX('+Math.round(dx*0.35)+'px)'}},{passive:false});
+ function end(){if(x0==null)return;x0=null;reset();if(lock===1&&Math.abs(dx)>60){var dir=dx<0?1:-1;go(dir);
+  if(!rm.matches&&el.animate)el.animate([{transform:'translateX('+(dir*36)+'px)',opacity:.35},{transform:'none',opacity:1}],{duration:200,easing:'ease-out'})}}
+ el.addEventListener('touchend',end);el.addEventListener('touchcancel',function(){x0=null;reset()})}
+swipeNav($('grid'),function(d){mvW(d*7)});swipeNav($('mon'),function(d){mvM(d)});
 (function(){var bx=$('dlg').querySelector('.box'),y0=null,st=0;bx.addEventListener('touchstart',function(e){y0=e.touches[0].clientY;st=bx.scrollTop},{passive:true});
  bx.addEventListener('touchend',function(e){if(y0==null)return;var dy=e.changedTouches[0].clientY-y0,pk=isPeek();y0=null;if(!narrow()||document.body.classList.contains('kb'))return;
   if(dy<-40&&pk)setPeek(false);else if(dy>40&&!pk&&st<=0){setPeek(true);bx.scrollTop=0}else if(dy>60&&pk&&(editId||!$('fn').value.trim()))closeDlg('dlg')},{passive:true})})();
